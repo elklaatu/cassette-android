@@ -4,6 +4,29 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 ---
 
+## 2026-12-16 — LY1 Now Playing lyrics
+
+**Context**
+
+- Lyrics WIP was already largely present uncommitted; finish, verify against Navidrome, ship.
+
+**Shipped**
+
+- Domain: `TrackLyrics` / `StructuredLyrics` / `GetTrackLyricsUseCase` + `StructuredLyricsTest`
+- Data: `getLyricsBySongId` + legacy `getLyrics` fallback via `LyricsRepositoryImpl`
+- UI: Now Playing lyrics toggle, loading/empty/error, synced-line highlight + auto-scroll
+- Load on demand only (not on every track change)
+
+**Verification**
+
+- `./gradlew :shared:domain:jvmTest :shared:presentation:compileKotlinJvm :androidApp:assembleDebug` — BUILD SUCCESSFUL
+- Live Navidrome probe: `getLyricsBySongId` returned synced structured lyrics (e.g. 52 lines)
+
+**Deferred**
+
+- Keep lyrics panel open across track changes
+- Offline/cached lyrics
+
 ## 2026-12-16 — SC1 Subsonic scrobble on play
 
 **Context**

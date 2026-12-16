@@ -2,6 +2,8 @@ package fr.cassettelabs.cassette.presentation.nowPlaying
 
 import cassette.shared.presentation.generated.resources.now_playing_title
 import cassette.shared.presentation.generated.resources.now_playing_back
+import cassette.shared.presentation.generated.resources.now_playing_lyrics
+import cassette.shared.presentation.generated.resources.now_playing_lyrics_hide
 import cassette.shared.presentation.generated.resources.now_playing_queue
 import cassette.shared.presentation.generated.resources.now_playing_unknown_title
 import cassette.shared.presentation.generated.resources.now_playing_unknown_artist
@@ -35,7 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
@@ -65,12 +67,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.cassettelabs.cassette.domain.models.CoverArtLoadingStatus
 import fr.cassettelabs.cassette.domain.models.RepeatMode
 import fr.cassettelabs.cassette.presentation.albumDetail.core.AlbumArtworkTheme
 import fr.cassettelabs.cassette.presentation.core.AlbumCoverArt
 import fr.cassettelabs.cassette.presentation.core.theme.CassetteTheme
+import fr.cassettelabs.cassette.presentation.nowPlaying.core.NowPlayingLyrics
 import fr.cassettelabs.cassette.presentation.nowPlaying.core.PlayerControlButton
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -121,6 +123,28 @@ internal fun NowPlayingScreen(
                         IconButton(
                             modifier =
                                 Modifier
+                                    .padding(end = 8.dp)
+                                    .size(42.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.70f)),
+                            onClick = { onEvent(NowPlayingEvent.OnLyricsClicked) },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.MusicNote,
+                                contentDescription =
+                                    stringResource(
+                                        if (uiState.isLyricsVisible) {
+                                            Res.string.now_playing_lyrics_hide
+                                        } else {
+                                            Res.string.now_playing_lyrics
+                                        },
+                                    ),
+                                tint = if (uiState.isLyricsVisible) playerAccent else playerContent.copy(alpha = 0.86f),
+                            )
+                        }
+                        IconButton(
+                            modifier =
+                                Modifier
                                     .padding(end = 14.dp)
                                     .size(width = 50.dp, height = 42.dp)
                                     .clip(
@@ -163,25 +187,44 @@ internal fun NowPlayingScreen(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                .height(340.dp)
                                 .clip(RoundedCornerShape(28.dp))
-                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .then(
+                                    if (uiState.isLyricsVisible) {
+                                        Modifier
+                                    } else {
+                                        Modifier.clickable { onEvent(NowPlayingEvent.OnLyricsClicked) }
+                                    },
+                                ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        AlbumCoverArt(
-                            coverArtStatus = uiState.coverArtStatus,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(340.dp),
-                            onImageLoaded = {},
-                        )
-                        if (uiState.coverArtStatus !is CoverArtLoadingStatus.Loaded && uiState.coverArtStatus != CoverArtLoadingStatus.Loading) {
-                            Icon(
-                                modifier = Modifier.size(110.dp),
-                                imageVector = Icons.Rounded.Album,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.42f),
+                        if (uiState.isLyricsVisible) {
+                            NowPlayingLyrics(
+                                lyricsStatus = uiState.lyricsStatus,
+                                activeLineIndex = uiState.activeLyricLineIndex,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.fillMaxSize(),
                             )
+                        } else {
+                            AlbumCoverArt(
+                                coverArtStatus = uiState.coverArtStatus,
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(340.dp),
+                                onImageLoaded = {},
+                            )
+                            if (uiState.coverArtStatus !is CoverArtLoadingStatus.Loaded &&
+                                uiState.coverArtStatus != CoverArtLoadingStatus.Loading
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(110.dp),
+                                    imageVector = Icons.Rounded.Album,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.42f),
+                                )
+                            }
                         }
                     }
                 }

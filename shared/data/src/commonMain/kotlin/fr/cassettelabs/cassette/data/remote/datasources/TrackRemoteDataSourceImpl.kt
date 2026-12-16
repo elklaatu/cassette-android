@@ -2,7 +2,11 @@ package fr.cassettelabs.cassette.data.remote.datasources
 
 import fr.cassettelabs.cassette.data.local.dao.ServerConfigurationDao
 import fr.cassettelabs.cassette.data.remote.dto.AlbumListResponseDto
+import fr.cassettelabs.cassette.data.remote.dto.LyricsBySongIdResponseDto
+import fr.cassettelabs.cassette.data.remote.dto.LyricsResponseDto
 import fr.cassettelabs.cassette.data.remote.dto.PingResponseDto
+import fr.cassettelabs.cassette.data.remote.dto.toDomain
+import fr.cassettelabs.cassette.domain.models.TrackLyrics
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -65,5 +69,59 @@ internal class TrackRemoteDataSourceImpl(
         if (subsonicResponse.status != "ok") {
             throw IllegalStateException("Subsonic scrobble failed")
         }
+    }
+
+    /**
+     * OpenSubsonic [getLyricsBySongId](https://opensubsonic.netlify.app/docs/endpoints/getlyricsbysongid/).
+     * Prefer this over legacy [getLyrics] — supports synced lines keyed by track id.
+     */
+    suspend fun getLyricsBySongId(trackId: String): TrackLyrics? {
+        val configuration =
+            serverConfigurationDao.getServerConfiguration()
+                ?: throw IllegalStateException("No server configuration found")
+        val server = configuration.serverConfiguration
+
+        val response =
+            httpClient
+                .get("${server.serverUrl.trimEnd('/')}/rest/getLyricsBySongId.view") {
+                    parameter("id", trackId)
+                    parameter("f", "json")
+                }.body<LyricsBySongIdResponseDto>()
+
+        val subsonicResponse = response.subsonicResponse
+        if (subsonicResponse.status != "ok") {
+            throw IllegalStateException("Subsonic getLyricsBySongId failed")
+        }
+        return subsonicResponse.lyricsList?.toDomain()
+    }
+
+    /**
+     * Legacy Subsonic [getLyrics](https://opensubsonic.netlify.app/docs/endpoints/getlyrics/).
+     * Plain text only; used when `getLyricsBySongId` is unavailable.
+     */
+    suspend fun getLyrics(
+        artist: String?,
+        title: String,
+    ): TrackLyrics? {
+        val configuration =
+            serverConfigurationDao.getServerConfiguration()
+                ?: throw IllegalStateException("No server configuration found")
+        val server = configuration.serverConfiguration
+
+        val response =
+            httpClient
+                .get("${server.serverUrl.trimEnd('/')}/rest/getLyrics.view") {
+                    if (!artist.isNullOrBlank()) {
+                        parameter("artist", artist)
+                    }
+                    parameter("title", title)
+                    parameter("f", "json")
+                }.body<LyricsResponseDto>()
+
+        val subsonicResponse = response.subsonicResponse
+        if (subsonicResponse.status != "ok") {
+            throw IllegalStateException("Subsonic getLyrics failed")
+        }
+        return subsonicResponse.lyrics?.toDomain()
     }
 }
