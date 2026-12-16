@@ -3,6 +3,7 @@ package fr.cassettelabs.cassette.presentation.albumDetail
 import cassette.shared.presentation.generated.resources.album_detail_loading_message
 import cassette.shared.presentation.generated.resources.album_detail_tracks_loading_message
 import cassette.shared.presentation.generated.resources.album_detail_menu
+import cassette.shared.presentation.generated.resources.playlist_picker_success
 import cassette.shared.presentation.generated.resources.Res
 
 import androidx.compose.foundation.background
@@ -23,6 +24,8 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -47,6 +50,7 @@ import fr.cassettelabs.cassette.presentation.albumDetail.core.AlbumDetailTrackBo
 import fr.cassettelabs.cassette.presentation.albumDetail.core.AlbumDetailTrackItem
 import fr.cassettelabs.cassette.presentation.core.LoadingMessage
 import fr.cassettelabs.cassette.presentation.core.theme.CassetteTheme
+import fr.cassettelabs.cassette.presentation.playlistPicker.PlaylistPickerBottomSheet
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,10 +66,20 @@ internal fun AlbumDetailScreen(
 
     var selectedTrackId by remember { mutableStateOf<String?>(null) }
     var showBottomSheet by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val addToPlaylistSuccessMessage = stringResource(Res.string.playlist_picker_success)
+
+    LaunchedEffect(uiState.addToPlaylistSucceeded) {
+        if (uiState.addToPlaylistSucceeded) {
+            snackbarHostState.showSnackbar(addToPlaylistSuccessMessage)
+            onEvent(AlbumDetailEvent.OnAddToPlaylistResultConsumed)
+        }
+    }
 
     val pullToRefreshState = rememberPullToRefreshState()
 
     AlbumArtworkTheme(albumArt = (uiState.coverArtStatus as? CoverArtLoadingStatus.Loaded)?.filePath) {
+        Box(modifier = Modifier.fillMaxSize()) {
         when {
             uiState.isLoading && uiState.album == null -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -182,6 +196,10 @@ internal fun AlbumDetailScreen(
                         onEvent(AlbumDetailEvent.OnLikeTrack(id))
                         selectedTrackId = null
                     },
+                    onAddToPlaylistClick = {
+                        selectedTrackId = null
+                        onEvent(AlbumDetailEvent.OnAddToPlaylist(id))
+                    },
                 )
             }
         }
@@ -197,7 +215,33 @@ internal fun AlbumDetailScreen(
                     showBottomSheet = false
                     onEvent(AlbumDetailEvent.OnLikeAlbum)
                 },
+                onAddToPlaylistClick = {
+                    showBottomSheet = false
+                    onEvent(AlbumDetailEvent.OnAddAlbumToPlaylist)
+                },
             )
+        }
+
+        if (uiState.isPlaylistPickerVisible && selectedTrackId == null && !showBottomSheet) {
+            PlaylistPickerBottomSheet(
+                playlists = uiState.playlistPickerPlaylists,
+                isLoading = uiState.isPlaylistPickerLoading,
+                isAdding = uiState.isAddingToPlaylist,
+                errorMessage = uiState.playlistPickerError,
+                onDismissRequest = { onEvent(AlbumDetailEvent.OnPlaylistPickerDismissed) },
+                onPlaylistClick = { playlistId ->
+                    onEvent(AlbumDetailEvent.OnPlaylistPicked(playlistId))
+                },
+            )
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
+        )
         }
     }
 }

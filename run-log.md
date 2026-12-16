@@ -4,6 +4,14 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 ---
 
+## 2026-12-16 — Combined nav features (P2b + P3 + I1b)
+
+**Context**
+
+- Triage ordered ready queue **P2b → P3 → I1b → D1a**; parallel agents opened #6/#7/#8; consolidated into one PR.
+
+---
+
 ## 2026-12-16 — Triage ready queue + nav feature agents
 
 **Triage**
@@ -20,6 +28,33 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 - Parallel tracks for P2b, P3, I1b (separate branches/VMs). D1a not started.
 
 ---
+
+## 2026-12-16 — P2b Add-to-playlist picker UI
+
+**Context**
+
+- P1 hid unfinished add-to-playlist menu rows; P2a shipped `AddTracksToPlaylistUseCase` / `updatePlaylist.view`.
+- Restore album/track (and playlist-detail track) Add to playlist with a real picker.
+
+**Shipped**
+
+- Shared `presentation/playlistPicker/PlaylistPickerBottomSheet`
+- Album detail: album menu + track menu → picker → `AddTracksToPlaylistUseCase`
+- Playlist detail: track menu → picker (excludes current playlist)
+- Success snackbar; failures shown in the picker
+- Hygiene allowlist includes `CHANGELOG.md` so `scripts/check.py` passes on current main
+
+**Verification**
+
+- `python3 scripts/check.py`
+- `./gradlew :shared:presentation:compileKotlinJvm`
+- `./gradlew :shared:domain:jvmTest --tests '...AddTracksToPlaylistUseCaseTest'`
+
+**Deferred**
+
+- P3 Add to queue (menus stay hidden)
+- I1b M3U file picker UI
+
 
 ## 2026-12-16 — Near-term features landed on main branch tip
 

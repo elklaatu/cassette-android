@@ -12,8 +12,12 @@ import fr.cassettelabs.cassette.domain.usecases.playlistDetail.GetPlaylistTracks
 import fr.cassettelabs.cassette.domain.usecases.GetPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.DeletePlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.PlayTrackUseCase
+import fr.cassettelabs.cassette.domain.usecases.playlistDetail.AddTracksToPlaylistUseCase
+import fr.cassettelabs.cassette.domain.usecases.playlistList.GetAllPlaylistsUseCase
+import fr.cassettelabs.cassette.domain.usecases.playlistList.RefreshPlaylistsUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.SetTrackStarredUseCase
 import fr.cassettelabs.cassette.presentation.core.mvi.BaseViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -27,12 +31,17 @@ internal class PlaylistDetailViewModel(
     private val playTrackUseCase: PlayTrackUseCase,
     private val deletePlaylistUseCase: DeletePlaylistUseCase,
     private val setTrackStarredUseCase: SetTrackStarredUseCase,
+    private val getAllPlaylistsUseCase: GetAllPlaylistsUseCase,
+    private val refreshPlaylistsUseCase: RefreshPlaylistsUseCase,
+    private val addTracksToPlaylistUseCase: AddTracksToPlaylistUseCase,
     logger: Logger,
 ) : BaseViewModel<PlaylistDetailUiState, PlaylistDetailEvent>(
         viewModelName = "PlaylistDetailViewModel",
         logger = logger,
         initialState = PlaylistDetailUiState(playlistId = playlistId),
     ) {
+    private var observingPlaylistsJob: Job? = null
+
     override fun handleEvent(event: PlaylistDetailEvent) {
         when (event) {
             PlaylistDetailEvent.OnAppearing -> {
@@ -44,6 +53,12 @@ internal class PlaylistDetailViewModel(
             PlaylistDetailEvent.OnMenuClicked -> Unit
             PlaylistDetailEvent.OnDeletePlaylist -> deletePlaylist()
             is PlaylistDetailEvent.OnLikeTrack -> toggleTrackStarred(event.trackId)
+            is PlaylistDetailEvent.OnAddToPlaylist -> openPlaylistPicker(listOf(event.trackId))
+            PlaylistDetailEvent.OnPlaylistPickerDismissed -> dismissPlaylistPicker()
+            is PlaylistDetailEvent.OnPlaylistPicked -> addTracksToSelectedPlaylist(event.playlistId)
+            PlaylistDetailEvent.OnAddToPlaylistResultConsumed -> {
+                updateState { it.copy(addToPlaylistSucceeded = false) }
+            }
         }
     }
 
@@ -166,6 +181,86 @@ internal class PlaylistDetailViewModel(
             } catch (exception: Exception) {
                 logger.w("Unable to toggle track starred $trackId" + ": " + exception.message)
                 updateState { it.copy(trackStarredStatuses = it.trackStarredStatuses + (trackId to currentStatus)) }
+            }
+        }
+    }
+
+    private fun openPlaylistPicker(trackIds: List<String>) {
+        val songIds = trackIds.map { it.trim() }.filter { it.isNotEmpty() }
+        if (songIds.isEmpty()) return
+
+        observingPlaylistsJob?.cancel()
+        updateState {
+            it.copy(
+                playlistPickerTrackIds = songIds,
+                playlistPickerPlaylists = emptyList(),
+                isPlaylistPickerLoading = true,
+                isAddingToPlaylist = false,
+                playlistPickerError = null,
+            )
+        }
+
+        observingPlaylistsJob =
+            viewModelScope.launch {
+                try {
+                    refreshPlaylistsUseCase()
+                } catch (exception: Exception) {
+                    logger.w("Unable to refresh playlists for picker" + ": " + exception.message)
+                }
+
+                getAllPlaylistsUseCase().collect { playlists ->
+                    updateState {
+                        it.copy(
+                            isPlaylistPickerLoading = false,
+                            playlistPickerPlaylists = playlists.filter { playlist -> playlist.id != playlistId },
+                        )
+                    }
+                }
+            }
+    }
+
+    private fun dismissPlaylistPicker() {
+        observingPlaylistsJob?.cancel()
+        observingPlaylistsJob = null
+        updateState {
+            it.copy(
+                playlistPickerTrackIds = null,
+                playlistPickerPlaylists = emptyList(),
+                isPlaylistPickerLoading = false,
+                isAddingToPlaylist = false,
+                playlistPickerError = null,
+            )
+        }
+    }
+
+    private fun addTracksToSelectedPlaylist(targetPlaylistId: String) {
+        val trackIds = uiState.value.playlistPickerTrackIds ?: return
+        if (uiState.value.isAddingToPlaylist) return
+
+        viewModelScope.launch {
+            updateState { it.copy(isAddingToPlaylist = true, playlistPickerError = null) }
+            try {
+                addTracksToPlaylistUseCase(playlistId = targetPlaylistId, trackIds = trackIds)
+                observingPlaylistsJob?.cancel()
+                observingPlaylistsJob = null
+                updateState {
+                    it.copy(
+                        playlistPickerTrackIds = null,
+                        playlistPickerPlaylists = emptyList(),
+                        isPlaylistPickerLoading = false,
+                        isAddingToPlaylist = false,
+                        playlistPickerError = null,
+                        addToPlaylistSucceeded = true,
+                    )
+                }
+            } catch (exception: Exception) {
+                logger.w("Unable to add tracks to playlist $targetPlaylistId" + ": " + exception.message)
+                updateState {
+                    it.copy(
+                        isAddingToPlaylist = false,
+                        playlistPickerError = exception.message,
+                    )
+                }
             }
         }
     }

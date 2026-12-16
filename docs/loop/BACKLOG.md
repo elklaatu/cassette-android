@@ -132,7 +132,7 @@ Priority: **P2b → P3 → I1b → D1a**.
 
 ### P2b — Add-to-playlist picker UI
 - Pillar: library
-- Status: ready
+- Status: done
 - Goal: Restore album/track “Add to playlist” with a playlist picker that uses P2a, then hide nothing that is unfinished.
 - Touches: `albumDetail/`, optional shared picker under `presentation/`, `MainScreen.kt` if needed, strings
 - Accept: `./gradlew :shared:presentation:compileKotlinJvm`; album/track menu offers Add to playlist and selecting a playlist invokes the use case (or shows a real error).
