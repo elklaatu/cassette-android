@@ -22,11 +22,13 @@ import fr.cassettelabs.cassette.data.remote.ktor.plugins.CassetteRequestAuthenti
 import fr.cassettelabs.cassette.data.remote.ktor.plugins.CassetteRequestDefaultsPluginProvider
 import fr.cassettelabs.cassette.data.remote.ktor.plugins.LoggerPluginProvider
 import fr.cassettelabs.cassette.data.repositories.AlbumRepositoryImpl
+import fr.cassettelabs.cassette.data.repositories.LyricsRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.PlaybackRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.PlaylistRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.ServerConfigurationRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.TrackRepositoryImpl
 import fr.cassettelabs.cassette.domain.repositories.AlbumRepository
+import fr.cassettelabs.cassette.domain.repositories.LyricsRepository
 import fr.cassettelabs.cassette.domain.repositories.PlaybackRepository
 import fr.cassettelabs.cassette.domain.repositories.PlaylistRepository
 import fr.cassettelabs.cassette.domain.repositories.ServerConfigurationRepository
@@ -75,6 +77,7 @@ val dataModule =
         singleOf(::PlaylistRepositoryImpl) bind PlaylistRepository::class
         singleOf(::PlaybackRepositoryImpl) bind PlaybackRepository::class
         singleOf(::TrackRepositoryImpl) bind TrackRepository::class
+        singleOf(::LyricsRepositoryImpl) bind LyricsRepository::class
 
     }
 

@@ -19,6 +19,8 @@ internal sealed interface NowPlayingEvent : Event {
 
     data object OnQueueClicked : NowPlayingEvent
 
+    data object OnLyricsClicked : NowPlayingEvent
+
     data class OnArtistClicked(
         val artistId: String,
     ) : NowPlayingEvent

@@ -17,6 +17,15 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 
 ## Queue
 
+### LY1 — Now Playing lyrics
+- Pillar: parity
+- Status: done
+- Goal: Show lyrics on Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback), with synced-line highlight when available.
+- Touches: lyrics domain/data (`TrackLyrics`, `LyricsRepository`, DTOs, use case), `nowPlaying/` UI + strings, DI; `STATE.md` / run-log
+- Accept: `./gradlew :shared:domain:jvmTest :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm`; Now Playing lyrics control loads lyrics or empty/error; synced lines track playback position when present.
+- Skill: jetpack-compose-ui
+- Notes: Navidrome returns structured synced lyrics for many tracks.
+
 ### SC1 — Subsonic scrobble on play
 - Pillar: playback
 - Status: done

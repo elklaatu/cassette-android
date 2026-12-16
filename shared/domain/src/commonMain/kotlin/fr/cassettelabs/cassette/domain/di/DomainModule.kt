@@ -1,6 +1,7 @@
 package fr.cassettelabs.cassette.domain.di
 
 import fr.cassettelabs.cassette.domain.usecases.GetAlbumCoverArtUseCase
+import fr.cassettelabs.cassette.domain.usecases.GetTrackLyricsUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumDetail.GetAlbumTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumDetail.GetAlbumUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumDetail.RefreshAlbumTracksUseCase
@@ -57,6 +58,7 @@ val domainModule =
         singleOf(::RefreshAlbumUseCase)
         singleOf(::RefreshAlbumTracksUseCase)
         singleOf(::GetAlbumCoverArtUseCase)
+        singleOf(::GetTrackLyricsUseCase)
         singleOf(::GetRecentlyAddedAlbumsUseCase)
         singleOf(::GetAllAlbumsUseCase)
         singleOf(::RefreshAlbumsUseCase)

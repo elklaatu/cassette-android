@@ -30,7 +30,7 @@ Product north star: [CassetteLab/cassette](https://github.com/CassetteLab/casset
 | Import M3U playlist | Domain ready, UI pending (I1b) | `ImportM3uPlaylistUseCase` + `M3uPlaylistParser`; match via `search3` |
 | Starred albums + tracks | Shipped | `starred/` |
 | Artist detail (from album / now playing) | Shipped | `artistDetail/` |
-| Now playing + playback queue | Shipped | `nowPlaying/`, `playbackQueue/` |
+| Now playing + playback queue + lyrics | Shipped | `nowPlaying/` (`getLyricsBySongId` / `getLyrics`), `playbackQueue/` |
 | Settings: info, local storage (clear cache), appearance, logs, server config, logout | Shipped | `settings/**` |
 | Server config + custom headers + encrypted credentials | Shipped | `ServerConfiguration*`, cipher helpers |
 
@@ -69,7 +69,7 @@ python scripts/check.py
 
 ## Open product gaps (vs iOS Cassette)
 
-Real offline downloads, lyrics, radio, ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
+Real offline downloads, radio, ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
 
 ## Agent loop
 
