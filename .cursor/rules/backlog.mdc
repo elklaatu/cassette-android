@@ -1,0 +1,41 @@
+---
+description: Backlog ticket format and status rules for the Cassette agent loop
+alwaysApply: true
+---
+
+# Backlog tickets
+
+Work queue: `docs/loop/BACKLOG.md`.
+
+## Status
+
+Every ticket uses exactly one of:
+
+- `ready` — can be picked
+- `doing` — in progress (at most **one** across the whole backlog)
+- `done` — accept criteria met
+- `blocked` — waiting; Notes must say on what
+
+## Pillars
+
+`hygiene` | `library` | `playback` | `server` | `parity` | `docs`
+
+## Format
+
+```
+### <ID> — <title>
+- Pillar: <pillar>
+- Status: ready | doing | done | blocked
+- Goal: one line.
+- Touches: files or folders.
+- Accept: a command that passes, or a fact a reader can check.
+- Skill: optional skill to read first.
+- Notes: optional. Blocked tickets say what they wait on.
+```
+
+## Rules
+
+- One ticket in `doing` at a time.
+- Prefer the first `ready` ticket from the top of the queue.
+- Do not mark `done` until Accept is satisfied (or explicitly waived in Notes with a reason).
+- Keep Accept concrete: a runnable check or an observable fact.
