@@ -116,6 +116,10 @@
     <!-- Now Playing -->
     <string name="now_playing_back">Back</string>
     <string name="now_playing_starred">Starred</string>
+    <string name="now_playing_lyrics">Lyrics</string>
+    <string name="now_playing_lyrics_empty">No lyrics for this track</string>
+    <string name="now_playing_lyrics_error">Unable to load lyrics</string>
+    <string name="now_playing_lyrics_hide">Hide lyrics</string>
     <string name="now_playing_next">Next</string>
     <string name="now_playing_pause">Pause</string>
     <string name="now_playing_play">Play</string>

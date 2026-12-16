@@ -3,11 +3,13 @@ package fr.cassettelabs.cassette.presentation.nowPlaying
 import androidx.lifecycle.viewModelScope
 import fr.cassettelabs.cassette.core.logger.Logger
 import fr.cassettelabs.cassette.domain.models.CoverArtLoadingStatus
+import fr.cassettelabs.cassette.domain.models.LyricsLoadingStatus
 import fr.cassettelabs.cassette.domain.models.RepeatMode
 import fr.cassettelabs.cassette.domain.models.Track
 import fr.cassettelabs.cassette.domain.models.DjSessionState
 import fr.cassettelabs.cassette.domain.usecases.GetAlbumCoverArtUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetCurrentTrackUseCase
+import fr.cassettelabs.cassette.domain.usecases.GetTrackLyricsUseCase
 import fr.cassettelabs.cassette.domain.usecases.dj.GetDjSessionStateUseCase
 import fr.cassettelabs.cassette.domain.usecases.dj.GetDjSettingsUseCase
 import fr.cassettelabs.cassette.domain.usecases.dj.StartDjSessionUseCase
@@ -22,6 +24,7 @@ import fr.cassettelabs.cassette.domain.usecases.playback.SkipToNextTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.SkipToPreviousTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.SetTrackStarredUseCase
 import fr.cassettelabs.cassette.presentation.core.mvi.BaseViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -29,6 +32,7 @@ import kotlinx.coroutines.launch
 
 internal class NowPlayingViewModel(
     private val getAlbumCoverArtUseCase: GetAlbumCoverArtUseCase,
+    private val getTrackLyricsUseCase: GetTrackLyricsUseCase,
     private val pausePlaybackUseCase: PausePlaybackUseCase,
     private val playCurrentTrackUseCase: PlayCurrentTrackUseCase,
     private val seekPlaybackUseCase: SeekPlaybackUseCase,
@@ -49,12 +53,15 @@ internal class NowPlayingViewModel(
         logger = logger,
         initialState = NowPlayingUiState(),
     ) {
+    private var lyricsJob: Job? = null
+
     init {
         getCurrentTrackUseCase()
             .onEach { currentTrack ->
                 if (currentTrack != null) {
                     updateCurrentTrack(currentTrack)
                 } else {
+                    lyricsJob?.cancel()
                     updateState {
                         NowPlayingUiState(
                             isLlmConfigured = it.isLlmConfigured,
@@ -124,6 +131,7 @@ internal class NowPlayingViewModel(
             }
             NowPlayingEvent.OnStarredClicked -> setCurrentTrackStarred()
             NowPlayingEvent.OnQueueClicked -> Unit
+            NowPlayingEvent.OnLyricsClicked -> toggleLyrics()
             is NowPlayingEvent.OnArtistClicked -> Unit
             is NowPlayingEvent.OnSeekChanged -> {
                 val positionSeconds = (uiState.value.durationSeconds * event.progress).toInt()
@@ -148,7 +156,17 @@ internal class NowPlayingViewModel(
         }
     }
 
+    private fun toggleLyrics() {
+        val showLyrics = !uiState.value.isLyricsVisible
+        val needsLoad = showLyrics && uiState.value.lyricsStatus == null
+        updateState { it.copy(isLyricsVisible = showLyrics) }
+        if (needsLoad) {
+            loadLyricsForCurrentTrack()
+        }
+    }
+
     private fun updateCurrentTrack(currentTrack: Track) {
+        val trackChanged = uiState.value.trackId != currentTrack.id
         updateState {
             it.copy(
                 trackId = currentTrack.id,
@@ -159,6 +177,8 @@ internal class NowPlayingViewModel(
                 durationSeconds = currentTrack.durationSeconds ?: 0,
                 coverArtStatus = currentTrack.coverArtFilePath?.let { filePath -> CoverArtLoadingStatus.Loaded(filePath) },
                 isStarred = if (it.trackId == currentTrack.id) it.isStarred else currentTrack.starredAt != null,
+                isLyricsVisible = if (trackChanged) false else it.isLyricsVisible,
+                lyricsStatus = if (trackChanged) null else it.lyricsStatus,
             )
         }
 
@@ -180,6 +200,44 @@ internal class NowPlayingViewModel(
                 }
             }
             .launchIn(viewModelScope)
+    }
+
+    private fun loadLyricsForCurrentTrack() {
+        val trackId = uiState.value.trackId.takeIf { it.isNotBlank() } ?: return
+        val title = uiState.value.title
+        val artist = uiState.value.artist
+        lyricsJob?.cancel()
+        updateState { it.copy(lyricsStatus = LyricsLoadingStatus.Loading) }
+        lyricsJob =
+            viewModelScope.launch {
+                runCatching {
+                    getTrackLyricsUseCase(trackId = trackId, artist = artist, title = title)
+                }.onSuccess { lyrics ->
+                    updateState { state ->
+                        if (state.trackId != trackId) {
+                            state
+                        } else {
+                            state.copy(
+                                lyricsStatus =
+                                    if (lyrics == null) {
+                                        LyricsLoadingStatus.Empty
+                                    } else {
+                                        LyricsLoadingStatus.Loaded(lyrics)
+                                    },
+                            )
+                        }
+                    }
+                }.onFailure { error ->
+                    updateState { state ->
+                        if (state.trackId != trackId) {
+                            state
+                        } else {
+                            state.copy(lyricsStatus = LyricsLoadingStatus.Error(error))
+                        }
+                    }
+                    logger.w("Unable to load lyrics for $trackId: ${error.message}")
+                }
+            }
     }
 
     private fun setCurrentTrackStarred() {

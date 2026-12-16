@@ -10,32 +10,24 @@ This repository is a public fork of [CassetteLab/cassette-android](https://githu
 
 | Claim | Status in `elklaatu/cassette-android` |
 | --- | --- |
-| Fork diverged from upstream with artist / scrobble work on `main` | **Not found.** `main` == upstream `9493148` (0 ahead / 0 behind). |
 | Artist detail page | **Upstream** (`0ce6ed8` by Thomas Bernard), inherited by the fork — not a fork-only change. |
-| Last.fm scrobbling + Now Playing, phone installs (`25069PTEBG`), wall-clock flush fix | **Not in this workspace or GitHub.** Described in another Cursor session (device install + Navidrome log debugging). No matching branch, commit, PR, or source files here. |
-| LLM DJ continuous radio | **Present only as uncommitted WIP** on `cursor/llm-dj-radio-c5ac` in this agent run. |
-
-Until the scrobble session’s branch/PR/APK source is linked or recovered, those items stay under **Unverified / missing from git** below — not claimed as shipped fork history.
+| Subsonic scrobble + wall-clock flush | **On `main`** via [#1](https://github.com/elklaatu/cassette-android/pull/1) (`2910b0a`, `03acc0c`). |
+| OpenSubsonic lyrics on Now Playing | **On `main`** via [#3](https://github.com/elklaatu/cassette-android/pull/3) (`fa9a71b`). |
+| LLM DJ continuous radio | **This PR** (`cursor/llm-dj-radio-c5ac`). |
 
 ## [Unreleased]
 
-### Added (WIP — `cursor/llm-dj-radio-c5ac`, uncommitted)
+### Added
 
 - LLM DJ continuous radio (BYO OpenAI-compatible API; optional Last.fm **read-only** taste; library-only queue refill)
 - Settings → LLM DJ; Home / Now Playing start–stop controls
 - Playback enqueue APIs + `PlaybackContextType.Dj`
 - Domain tests for ID filtering / `PlayDjSessionUseCase`
 
-### Unverified / missing from git (other Cursor session)
+### Merged from `main` (not part of this PR’s original commit)
 
-Reported by maintainers but **not recoverable from this repo’s refs**:
-
-- Last.fm / Navidrome Now Playing submissions from Cassette
-- Bug: UI showed “Scrobbling now” / Now Playing reached Navidrome, but completed **Scrobbled** submissions were never posted
-- Cause attributed to: scrobble threshold used ExoPlayer position only while `isPlaying`, and did not flush on track end/change (stream reconnects resetting position)
-- Fix attributed to: wall-clock listen time + flush on track end/skip; installed to device `25069PTEBG`
-
-**Action needed:** provide the other agent URL, local branch, or patch so this can be imported and moved into a real Unreleased/release entry.
+- Subsonic `scrobble.view` submissions with wall-clock listen flush
+- OpenSubsonic lyrics on Now Playing
 
 ## [Fork baseline] — 2026-12-11
 
