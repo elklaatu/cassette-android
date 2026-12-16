@@ -13,6 +13,7 @@ This repository is a public fork of [CassetteLab/cassette-android](https://githu
 | Artist detail page | **Upstream** (`0ce6ed8` by Thomas Bernard), inherited by the fork — not a fork-only change. |
 | Subsonic scrobble + wall-clock flush | **On `main`** via [#1](https://github.com/elklaatu/cassette-android/pull/1) (`2910b0a`, `03acc0c`). |
 | OpenSubsonic lyrics on Now Playing | **On `main`** via [#3](https://github.com/elklaatu/cassette-android/pull/3) (`fa9a71b`). |
+| Near-term library / search / loop hygiene | **On `main`** via [#4](https://github.com/elklaatu/cassette-android/pull/4) (`da45986`). |
 | LLM DJ continuous radio | **This PR** (`cursor/llm-dj-radio-c5ac`). |
 
 ## [Unreleased]
@@ -29,6 +30,7 @@ This repository is a public fork of [CassetteLab/cassette-android](https://githu
 
 - Subsonic `scrobble.view` submissions with wall-clock listen flush
 - OpenSubsonic lyrics on Now Playing
+- Near-term library, search, and loop hygiene (#4)
 
 ## [Fork baseline] — 2026-12-11
 

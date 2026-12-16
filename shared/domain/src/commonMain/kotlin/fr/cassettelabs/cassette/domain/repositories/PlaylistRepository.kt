@@ -25,5 +25,10 @@ interface PlaylistRepository {
         trackIds: List<String> = emptyList(),
     ): Playlist
 
+    suspend fun addTracksToPlaylist(
+        playlistId: String,
+        trackIds: List<String>,
+    )
+
     suspend fun deletePlaylist(playlistId: String)
 }

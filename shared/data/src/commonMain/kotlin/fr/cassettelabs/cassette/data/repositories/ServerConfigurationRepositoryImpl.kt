@@ -76,6 +76,11 @@ internal class ServerConfigurationRepositoryImpl(
         coverArtProcessor.clearCache()
     }
 
+    override suspend fun clearLibraryCache() {
+        localDataDao.clearLibraryCache()
+        coverArtProcessor.clearCache()
+    }
+
     private fun ServerConfigurationWithCustomHeaders.toDomain(): ServerConfiguration =
         ServerConfiguration(
             serverUrl = serverConfiguration.serverUrl,

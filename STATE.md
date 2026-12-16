@@ -69,7 +69,7 @@ python scripts/check.py
 
 ## Open product gaps (vs iOS Cassette)
 
-Real offline downloads, radio, ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
+Real offline downloads, radio, ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Add-to-playlist / add-to-queue menus and M3U file-picker UI still pending (P2b, P3, I1b). Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
 
 ## Agent loop
 

@@ -182,14 +182,6 @@ internal fun AlbumDetailScreen(
                         onEvent(AlbumDetailEvent.OnLikeTrack(id))
                         selectedTrackId = null
                     },
-                    onAddToPlaylistClick = {
-                        onEvent(AlbumDetailEvent.OnAddToPlaylist(id))
-                        selectedTrackId = null
-                    },
-                    onAddToQueueClick = {
-                        onEvent(AlbumDetailEvent.OnAddToQueue(id))
-                        selectedTrackId = null
-                    },
                 )
             }
         }
@@ -204,10 +196,6 @@ internal fun AlbumDetailScreen(
                 onLikeClick = {
                     showBottomSheet = false
                     onEvent(AlbumDetailEvent.OnLikeAlbum)
-                },
-                onAddToPlaylistClick = {
-                    showBottomSheet = false
-                    onEvent(AlbumDetailEvent.OnAddAlbumToPlaylist)
                 },
             )
         }

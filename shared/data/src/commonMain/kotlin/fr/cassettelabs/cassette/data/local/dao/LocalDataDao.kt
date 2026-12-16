@@ -8,6 +8,16 @@ import androidx.room.Transaction
 internal interface LocalDataDao {
     @Transaction
     suspend fun deleteAllLocalData() {
+        clearLibraryCache()
+        deleteServerConfigurationCustomHeaders()
+        deleteServerConfigurations()
+    }
+
+    /**
+     * Clears cached library data and playback state while keeping server credentials.
+     */
+    @Transaction
+    suspend fun clearLibraryCache() {
         deletePlaybackQueueItems()
         deletePlaybackSessions()
         deletePlaylistTracks()
@@ -19,8 +29,6 @@ internal interface LocalDataDao {
         deleteTracks()
         deleteAlbums()
         deleteArtists()
-        deleteServerConfigurationCustomHeaders()
-        deleteServerConfigurations()
     }
 
     @Query("DELETE FROM playback_queue_items")

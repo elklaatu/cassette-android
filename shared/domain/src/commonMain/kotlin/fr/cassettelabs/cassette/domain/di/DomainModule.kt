@@ -10,17 +10,25 @@ import fr.cassettelabs.cassette.domain.usecases.albumList.GetAllAlbumsUseCase
 import fr.cassettelabs.cassette.domain.usecases.artistDetail.GetArtistAlbumsUseCase
 import fr.cassettelabs.cassette.domain.usecases.artistDetail.GetArtistUseCase
 import fr.cassettelabs.cassette.domain.usecases.artistDetail.RefreshArtistUseCase
+import fr.cassettelabs.cassette.domain.usecases.artistList.GetAllArtistsUseCase
+import fr.cassettelabs.cassette.domain.usecases.artistList.RefreshArtistsUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistCreate.CreatePlaylistUseCase
+import fr.cassettelabs.cassette.domain.usecases.playlistCreate.ImportM3uPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.DeletePlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistCreate.GetAllTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistList.GetAllPlaylistsUseCase
+import fr.cassettelabs.cassette.domain.usecases.search.SearchLibraryUseCase
+import fr.cassettelabs.cassette.domain.usecases.trackList.ObserveAllTracksUseCase
+import fr.cassettelabs.cassette.domain.usecases.trackList.RefreshTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetCurrentTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackStateUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackQueueUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetPlaylistCoverArtUseCase
+import fr.cassettelabs.cassette.domain.usecases.playlistDetail.AddTracksToPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistDetail.GetPlaylistTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetRecentlyAddedAlbumsUseCase
+import fr.cassettelabs.cassette.domain.usecases.configuration.ClearLibraryCacheUseCase
 import fr.cassettelabs.cassette.domain.usecases.configuration.GetServerConfigurationUseCase
 import fr.cassettelabs.cassette.domain.usecases.configuration.HasServerConfigurationUseCase
 import fr.cassettelabs.cassette.domain.usecases.configuration.LogoutUseCase
@@ -60,6 +68,7 @@ val domainModule =
         singleOf(::SaveServerConfigurationUseCase)
         singleOf(::HasServerConfigurationUseCase)
         singleOf(::LogoutUseCase)
+        singleOf(::ClearLibraryCacheUseCase)
 
         // Albums
         singleOf(::GetAlbumUseCase)
@@ -77,16 +86,25 @@ val domainModule =
         singleOf(::GetArtistUseCase)
         singleOf(::GetArtistAlbumsUseCase)
         singleOf(::RefreshArtistUseCase)
+        singleOf(::GetAllArtistsUseCase)
+        singleOf(::RefreshArtistsUseCase)
 
         // Playlists
         singleOf(::CreatePlaylistUseCase)
+        singleOf(::ImportM3uPlaylistUseCase)
         singleOf(::DeletePlaylistUseCase)
         singleOf(::GetAllTracksUseCase)
+        singleOf(::ObserveAllTracksUseCase)
+        singleOf(::RefreshTracksUseCase)
         singleOf(::GetAllPlaylistsUseCase)
         singleOf(::GetPlaylistUseCase)
         singleOf(::GetPlaylistTracksUseCase)
+        singleOf(::AddTracksToPlaylistUseCase)
         singleOf(::GetPlaylistCoverArtUseCase)
         singleOf(::RefreshPlaylistsUseCase)
+
+        // Search
+        singleOf(::SearchLibraryUseCase)
 
         // Playback
         singleOf(::GetCurrentTrackUseCase)

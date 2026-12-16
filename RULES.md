@@ -1,5 +1,12 @@
 # Repository Instructions
 
+## Agent loop
+- Living snapshot: [STATE.md](STATE.md)
+- Session notes: [run-log.md](run-log.md)
+- Work queue: [docs/loop/BACKLOG.md](docs/loop/BACKLOG.md)
+- Tick procedure: [.cursor/skills/cassette-loop/SKILL.md](.cursor/skills/cassette-loop/SKILL.md)
+- Hygiene gate: `python scripts/check.py` (root allowlist, loop files present, ≤1 `doing` ticket)
+
 ## Project Shape
 - Kotlin Multiplatform Gradle project named `Cassette`; modules are `:androidApp`, `:desktopApp`, `:shared`, `:shared:core`, `:shared:domain`, `:shared:data`, and `:shared:presentation` from `settings.gradle.kts`.
 - The project targets Android, desktop/JVM, and iOS source sets, but Android is the priority platform. When a trade-off is required, preserve Android behavior, quality, and build health first.

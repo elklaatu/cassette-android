@@ -162,6 +162,6 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 
 - iOS Cassette / SwiftSonic remain the API and UX north star; do not paste Swift — port contracts and IA.
 - Sister engineering patterns live under `C:\Users\acer\Documents\GitHub\` (Atlas loop, boardwise STATE, crypto-state hygiene).
-- **S1 spike:** OpenSubsonic `search3.view` is enough for v1 search (artists + albums + songs). DTOs already existed (`SearchResult3Dto`). No separate `search2` / local FTS needed for first UI. Optional later: offset/pagination params, server-side musicFolderId.
+- **S1/S2:** OpenSubsonic `search3.view` is enough for v1 search (artists + albums + songs) via `SearchResponseDto` / `SearchLibraryUseCase`. No separate `search2` / local FTS needed for first UI. Optional later: offset/pagination params, server-side musicFolderId.
 - Offline epic continues after D1a (`D1b` download service, `D1c` Downloads screen + Home entry).
 - **LLM DJ (later):** chat that calls tools (search, create/update playlist, optional key/mood analysis). Depends on playlist import + create APIs; keep analysis server-side or user-keyed LLM to preserve no-Cassette-account privacy. Not started.

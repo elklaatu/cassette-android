@@ -12,4 +12,7 @@ interface ServerConfigurationRepository {
     suspend fun hasServerConfiguration(): Boolean
 
     suspend fun logout()
+
+    /** Clears local library/cache data while keeping server credentials. */
+    suspend fun clearLibraryCache()
 }

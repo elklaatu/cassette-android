@@ -44,8 +44,6 @@ internal class PlaylistDetailViewModel(
             PlaylistDetailEvent.OnMenuClicked -> Unit
             PlaylistDetailEvent.OnDeletePlaylist -> deletePlaylist()
             is PlaylistDetailEvent.OnLikeTrack -> toggleTrackStarred(event.trackId)
-            is PlaylistDetailEvent.OnAddToPlaylist -> Unit
-            is PlaylistDetailEvent.OnAddToQueue -> Unit
         }
     }
 

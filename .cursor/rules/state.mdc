@@ -1,0 +1,28 @@
+---
+description: Keep STATE.md accurate when product or engineering behaviour changes
+alwaysApply: true
+---
+
+# STATE.md
+
+`STATE.md` is the living snapshot of what the app is *now*. Session narrative goes in `run-log.md`; the work queue is `docs/loop/BACKLOG.md`.
+
+## When to update
+
+Update `STATE.md` in the same change (or before marking the ticket `done`) when you change:
+
+- User-visible behaviour or navigation
+- Domain/data contracts, schema, or persistence version
+- Playback / server integration behaviour
+- Verification commands or agent-loop entrypoints
+- Product decisions (shipped vs placeholder vs deferred)
+
+## What belongs where
+
+| File | Role |
+|------|------|
+| `STATE.md` | Current truth (surfaces, stack, gaps) |
+| `run-log.md` | Append-only session notes for a tick |
+| `docs/loop/BACKLOG.md` | Ordered tickets |
+
+Do not leave `STATE.md` describing placeholders, menus, or APIs that the tree no longer has.

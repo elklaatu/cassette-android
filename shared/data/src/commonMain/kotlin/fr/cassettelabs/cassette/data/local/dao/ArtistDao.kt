@@ -6,11 +6,15 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import fr.cassettelabs.cassette.data.local.embeddeds.ArtistWithCoverArt
 import fr.cassettelabs.cassette.data.local.entities.ArtistEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 internal interface ArtistDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertArtist(artist: ArtistEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertArtists(artists: List<ArtistEntity>)
 
     @Query("SELECT * FROM artists WHERE id = :artistId LIMIT 1")
     suspend fun getArtist(artistId: String): ArtistEntity?
@@ -30,4 +34,16 @@ internal interface ArtistDao {
         artistId: String,
         coverArtSize: Int,
     ): ArtistWithCoverArt?
+
+    @Query(
+        """
+        SELECT artists.*, cover_arts.filePath AS coverArtFilePath
+        FROM artists
+        LEFT JOIN cover_arts ON cover_arts.serverConfigurationId = artists.serverConfigurationId
+            AND cover_arts.coverArtId = artists.coverArt
+            AND cover_arts.size = :coverArtSize
+        ORDER BY artists.name COLLATE NOCASE ASC
+        """,
+    )
+    fun getAllArtists(coverArtSize: Int): Flow<List<ArtistWithCoverArt>>
 }

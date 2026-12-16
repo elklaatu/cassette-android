@@ -29,13 +29,6 @@ internal data class RandomSongsDto(
 )
 
 @Serializable
-internal data class SearchResult3Dto(
-    val artist: List<ArtistDto> = emptyList(),
-    val album: List<AlbumDto> = emptyList(),
-    val song: List<SongDto> = emptyList(),
-)
-
-@Serializable
 internal data class AlbumListDto(
     val album: List<AlbumDto> = emptyList(),
 )
