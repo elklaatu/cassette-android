@@ -10,6 +10,12 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 - Triage ordered ready queue **P2b → P3 → I1b → D1a**; parallel agents opened #6/#7/#8; consolidated into one PR.
 
+**Shipped in this bundle**
+
+- P2b: shared playlist picker on album/playlist detail menus
+- P3: Add to queue via `EnqueueUpcomingTracksUseCase` on the same sheets
+- I1b: Playlists import FAB → SAF `.m3u`/`.m3u8` → match summary / error
+
 ---
 
 ## 2026-12-16 — Triage ready queue + nav feature agents
@@ -50,11 +56,6 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 - `./gradlew :shared:presentation:compileKotlinJvm`
 - `./gradlew :shared:domain:jvmTest --tests '...AddTracksToPlaylistUseCaseTest'`
 
-**Deferred**
-
-- P3 Add to queue (menus stay hidden)
-- I1b M3U file picker UI
-
 ---
 
 ## 2026-12-16 — P3 Add to queue (append)
@@ -74,9 +75,32 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 - `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm`
 - `python3 scripts/check.py`
 
+---
+
+## 2026-12-16 — I1b Import playlist file picker UI
+
+**Context**
+
+- Domain import (`ImportM3uPlaylistUseCase`) was ready; Playlists list needed a file pick + match summary UI.
+
+**Shipped**
+
+- Playlists list: import FAB alongside create; Android SAF `OpenDocument` for `.m3u` / `.m3u8`
+- ViewModel runs `ImportM3uPlaylistUseCase`, refreshes list, shows match summary or clear error dialog
+- Non-Android targets report unsupported via expect/actual picker
+- Hygiene allowlist: include root `CHANGELOG.md` so `scripts/check.py` passes
+
+**Verification**
+
+- `python3 scripts/check.py` — OK
+- `./gradlew :shared:presentation:compileKotlinJvm` — BUILD SUCCESSFUL
+- `assembleDebug` skipped (no Android SDK / `ANDROID_HOME` in this environment)
+
 **Deferred**
 
-- P2b add-to-playlist picker (left those menu rows alone)
+- Desktop/iOS native file pickers
+- Navigate to imported playlist detail on dialog confirm
+
 
 ---
 

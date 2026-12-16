@@ -10,4 +10,22 @@ internal data class PlaylistListUiState(
     val isRefreshing: Boolean = false,
     val playlists: List<Playlist> = emptyList(),
     val playlistCoverArtStatuses: Map<String, CoverArtLoadingStatus> = emptyMap(),
+    val isImporting: Boolean = false,
+    val importSummary: PlaylistImportSummary? = null,
+    val importError: PlaylistImportError? = null,
 ) : UiState
+
+internal data class PlaylistImportSummary(
+    val playlistId: String,
+    val playlistName: String,
+    val matchedCount: Int,
+    val unmatchedCount: Int,
+    val totalCount: Int,
+)
+
+internal enum class PlaylistImportError {
+    Generic,
+    InvalidFile,
+    ReadFailed,
+    Unsupported,
+}
