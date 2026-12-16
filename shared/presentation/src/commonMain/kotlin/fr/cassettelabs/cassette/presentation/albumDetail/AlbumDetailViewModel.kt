@@ -7,16 +7,20 @@ import fr.cassettelabs.cassette.domain.models.CoverArtLoadingStatus
 import fr.cassettelabs.cassette.domain.models.PlaybackContext
 import fr.cassettelabs.cassette.domain.models.PlaybackContextType
 import fr.cassettelabs.cassette.domain.usecases.GetAlbumCoverArtUseCase
+import fr.cassettelabs.cassette.domain.usecases.GetCurrentTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumDetail.GetAlbumTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumDetail.GetAlbumUseCase
-import fr.cassettelabs.cassette.domain.usecases.GetCurrentTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumDetail.RefreshAlbumTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumDetail.RefreshAlbumUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackStateUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.PlayTrackUseCase
+import fr.cassettelabs.cassette.domain.usecases.playlistDetail.AddTracksToPlaylistUseCase
+import fr.cassettelabs.cassette.domain.usecases.playlistList.GetAllPlaylistsUseCase
+import fr.cassettelabs.cassette.domain.usecases.playlistList.RefreshPlaylistsUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.SetAlbumStarredUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.SetTrackStarredUseCase
 import fr.cassettelabs.cassette.presentation.core.mvi.BaseViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -33,12 +37,17 @@ internal class AlbumDetailViewModel(
     private val playTrackUseCase: PlayTrackUseCase,
     private val setTrackStarredUseCase: SetTrackStarredUseCase,
     private val setAlbumStarredUseCase: SetAlbumStarredUseCase,
+    private val getAllPlaylistsUseCase: GetAllPlaylistsUseCase,
+    private val refreshPlaylistsUseCase: RefreshPlaylistsUseCase,
+    private val addTracksToPlaylistUseCase: AddTracksToPlaylistUseCase,
     logger: Logger,
 ) : BaseViewModel<AlbumDetailUiState, AlbumDetailEvent>(
     viewModelName = "AlbumDetailViewModel",
     logger = logger,
     initialState = AlbumDetailUiState(albumId = albumId),
 ) {
+    private var observingPlaylistsJob: Job? = null
+
     override fun handleEvent(event: AlbumDetailEvent) {
         when (event) {
             AlbumDetailEvent.OnBackClicked -> Unit
@@ -61,8 +70,17 @@ internal class AlbumDetailViewModel(
             is AlbumDetailEvent.OnTrackClicked -> playTrack(event.trackId)
             is AlbumDetailEvent.OnTrackMoreClicked -> Unit
             is AlbumDetailEvent.OnLikeTrack -> toggleTrackStarred(event.trackId)
+            is AlbumDetailEvent.OnAddToPlaylist -> openPlaylistPicker(listOf(event.trackId))
             AlbumDetailEvent.OnMenuClicked -> Unit
             AlbumDetailEvent.OnLikeAlbum -> toggleAlbumStarred()
+            AlbumDetailEvent.OnAddAlbumToPlaylist -> {
+                openPlaylistPicker(uiState.value.tracks.map { it.id })
+            }
+            AlbumDetailEvent.OnPlaylistPickerDismissed -> dismissPlaylistPicker()
+            is AlbumDetailEvent.OnPlaylistPicked -> addTracksToSelectedPlaylist(event.playlistId)
+            AlbumDetailEvent.OnAddToPlaylistResultConsumed -> {
+                updateState { it.copy(addToPlaylistSucceeded = false) }
+            }
         }
     }
 
@@ -178,6 +196,86 @@ internal class AlbumDetailViewModel(
             } catch (exception: Exception) {
                 logger.w("Unable to toggle album starred $albumId" + ": " + exception.message)
                 updateState { it.copy(albumStarred = currentStatus) }
+            }
+        }
+    }
+
+    private fun openPlaylistPicker(trackIds: List<String>) {
+        val songIds = trackIds.map { it.trim() }.filter { it.isNotEmpty() }
+        if (songIds.isEmpty()) return
+
+        observingPlaylistsJob?.cancel()
+        updateState {
+            it.copy(
+                playlistPickerTrackIds = songIds,
+                playlistPickerPlaylists = emptyList(),
+                isPlaylistPickerLoading = true,
+                isAddingToPlaylist = false,
+                playlistPickerError = null,
+            )
+        }
+
+        observingPlaylistsJob =
+            viewModelScope.launch {
+                try {
+                    refreshPlaylistsUseCase()
+                } catch (exception: Exception) {
+                    logger.w("Unable to refresh playlists for picker" + ": " + exception.message)
+                }
+
+                getAllPlaylistsUseCase().collect { playlists ->
+                    updateState {
+                        it.copy(
+                            isPlaylistPickerLoading = false,
+                            playlistPickerPlaylists = playlists,
+                        )
+                    }
+                }
+            }
+    }
+
+    private fun dismissPlaylistPicker() {
+        observingPlaylistsJob?.cancel()
+        observingPlaylistsJob = null
+        updateState {
+            it.copy(
+                playlistPickerTrackIds = null,
+                playlistPickerPlaylists = emptyList(),
+                isPlaylistPickerLoading = false,
+                isAddingToPlaylist = false,
+                playlistPickerError = null,
+            )
+        }
+    }
+
+    private fun addTracksToSelectedPlaylist(playlistId: String) {
+        val trackIds = uiState.value.playlistPickerTrackIds ?: return
+        if (uiState.value.isAddingToPlaylist) return
+
+        viewModelScope.launch {
+            updateState { it.copy(isAddingToPlaylist = true, playlistPickerError = null) }
+            try {
+                addTracksToPlaylistUseCase(playlistId = playlistId, trackIds = trackIds)
+                observingPlaylistsJob?.cancel()
+                observingPlaylistsJob = null
+                updateState {
+                    it.copy(
+                        playlistPickerTrackIds = null,
+                        playlistPickerPlaylists = emptyList(),
+                        isPlaylistPickerLoading = false,
+                        isAddingToPlaylist = false,
+                        playlistPickerError = null,
+                        addToPlaylistSucceeded = true,
+                    )
+                }
+            } catch (exception: Exception) {
+                logger.w("Unable to add tracks to playlist $playlistId" + ": " + exception.message)
+                updateState {
+                    it.copy(
+                        isAddingToPlaylist = false,
+                        playlistPickerError = exception.message,
+                    )
+                }
             }
         }
     }

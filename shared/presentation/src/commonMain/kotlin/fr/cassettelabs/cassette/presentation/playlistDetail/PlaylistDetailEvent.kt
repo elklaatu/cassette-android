@@ -18,4 +18,16 @@ internal sealed interface PlaylistDetailEvent : Event {
     data class OnLikeTrack(
         val trackId: String,
     ) : PlaylistDetailEvent
+
+    data class OnAddToPlaylist(
+        val trackId: String,
+    ) : PlaylistDetailEvent
+
+    data object OnPlaylistPickerDismissed : PlaylistDetailEvent
+
+    data class OnPlaylistPicked(
+        val playlistId: String,
+    ) : PlaylistDetailEvent
+
+    data object OnAddToPlaylistResultConsumed : PlaylistDetailEvent
 }
