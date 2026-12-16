@@ -25,17 +25,7 @@ internal sealed interface AlbumDetailEvent : Event {
         val trackId: String,
     ) : AlbumDetailEvent
 
-    data class OnAddToPlaylist(
-        val trackId: String,
-    ) : AlbumDetailEvent
-
-    data class OnAddToQueue(
-        val trackId: String,
-    ) : AlbumDetailEvent
-
     data object OnMenuClicked : AlbumDetailEvent
 
     data object OnLikeAlbum : AlbumDetailEvent
-
-    data object OnAddAlbumToPlaylist : AlbumDetailEvent
 }
