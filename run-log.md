@@ -4,6 +4,41 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 ---
 
+## 2026-12-16 — D1a MediaResolver spike (offline prep)
+
+**Context**
+
+- Playback always built Subsonic `stream.view` URLs inline in `PlaybackRepositoryImpl`.
+- Offline epic needs a single resolution point: completed download → stream cache → live stream.
+
+**Spike / recommendation**
+
+- Contract in `shared/data/.../player/MediaResolver.kt`:
+  - `MediaResolver.resolve(trackId)` → `ResolvedMedia.Local(path, origin)` or `ResolvedMedia.Remote(url, headers)`
+  - `DownloadedTrackStore` / `StreamCacheStore` / `StreamUrlBuilder`
+  - `DefaultMediaResolver` priority: download → cache → stream
+- `SubsonicStreamUrlBuilder` owns authenticated `stream.view` URL + custom headers (extracted from playback).
+- D1a wires resolver into `PlaybackRepositoryImpl.playTrack`; stores are noop until D1b.
+- `PlayerEngine.setMediaItem(url, headers, …)` already takes a URI string — local files should pass absolute/`file://` paths (confirm Media3 + desktop/iOS in D1b).
+
+**Follow-up tickets**
+
+- **D1b** — real `DownloadedTrackStore` + `download.view` persistence (ready)
+- **D1c** — Downloads screen + Home entry (ready; prefer after D1b)
+
+**Verification**
+
+- `python3 scripts/check.py`
+- `./gradlew :shared:data:compileKotlinJvm :shared:data:jvmTest --tests '...DefaultMediaResolverTest' :shared:domain:compileKotlinJvm :shared:presentation:compileKotlinJvm`
+
+**Deferred**
+
+- Actual download files / Room schema for downloads
+- Stream-cache population policy
+- Foreground download service / notifications
+
+---
+
 ## 2026-12-16 — SR1 server resource isolation
 
 **Context**

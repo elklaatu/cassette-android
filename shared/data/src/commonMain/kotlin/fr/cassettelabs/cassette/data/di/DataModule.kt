@@ -28,6 +28,14 @@ import fr.cassettelabs.cassette.data.remote.ktor.plugins.CassetteRequestDefaults
 import fr.cassettelabs.cassette.data.remote.ktor.plugins.LoggerPluginProvider
 import fr.cassettelabs.cassette.data.remote.lastfm.LastFmClient
 import fr.cassettelabs.cassette.data.remote.llm.LlmClient
+import fr.cassettelabs.cassette.data.remote.player.DefaultMediaResolver
+import fr.cassettelabs.cassette.data.remote.player.DownloadedTrackStore
+import fr.cassettelabs.cassette.data.remote.player.MediaResolver
+import fr.cassettelabs.cassette.data.remote.player.NoopDownloadedTrackStore
+import fr.cassettelabs.cassette.data.remote.player.NoopStreamCacheStore
+import fr.cassettelabs.cassette.data.remote.player.StreamCacheStore
+import fr.cassettelabs.cassette.data.remote.player.StreamUrlBuilder
+import fr.cassettelabs.cassette.data.remote.player.SubsonicStreamUrlBuilder
 import fr.cassettelabs.cassette.data.repositories.AlbumRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.DjSettingsRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.LyricsRepositoryImpl
@@ -94,6 +102,11 @@ val dataModule =
         singleOf(::PlaylistRemoteDataSourceImpl)
         singleOf(::SearchRemoteDataSourceImpl)
         singleOf(::TrackRemoteDataSourceImpl)
+
+        singleOf(::NoopDownloadedTrackStore) bind DownloadedTrackStore::class
+        singleOf(::NoopStreamCacheStore) bind StreamCacheStore::class
+        singleOf(::SubsonicStreamUrlBuilder) bind StreamUrlBuilder::class
+        singleOf(::DefaultMediaResolver) bind MediaResolver::class
 
         singleOf(::ServerConfigurationRepositoryImpl) bind ServerConfigurationRepository::class
         singleOf(::AlbumRepositoryImpl) bind AlbumRepository::class
