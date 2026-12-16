@@ -18,6 +18,8 @@ import fr.cassettelabs.cassette.domain.usecases.DeletePlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistCreate.GetAllTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistList.GetAllPlaylistsUseCase
 import fr.cassettelabs.cassette.domain.usecases.search.SearchLibraryUseCase
+import fr.cassettelabs.cassette.domain.usecases.trackList.ObserveAllTracksUseCase
+import fr.cassettelabs.cassette.domain.usecases.trackList.RefreshTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetCurrentTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackStateUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackQueueUseCase
@@ -83,6 +85,8 @@ val domainModule =
         singleOf(::ImportM3uPlaylistUseCase)
         singleOf(::DeletePlaylistUseCase)
         singleOf(::GetAllTracksUseCase)
+        singleOf(::ObserveAllTracksUseCase)
+        singleOf(::RefreshTracksUseCase)
         singleOf(::GetAllPlaylistsUseCase)
         singleOf(::GetPlaylistUseCase)
         singleOf(::GetPlaylistTracksUseCase)

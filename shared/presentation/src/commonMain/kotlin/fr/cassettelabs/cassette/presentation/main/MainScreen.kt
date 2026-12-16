@@ -52,6 +52,9 @@ import fr.cassettelabs.cassette.presentation.artistDetail.ArtistDetailViewModel
 import fr.cassettelabs.cassette.presentation.artistList.ArtistListEvent
 import fr.cassettelabs.cassette.presentation.artistList.ArtistListScreen
 import fr.cassettelabs.cassette.presentation.artistList.ArtistListViewModel
+import fr.cassettelabs.cassette.presentation.trackList.TrackListEvent
+import fr.cassettelabs.cassette.presentation.trackList.TrackListScreen
+import fr.cassettelabs.cassette.presentation.trackList.TrackListViewModel
 import fr.cassettelabs.cassette.presentation.core.NowPlayingSnack
 import fr.cassettelabs.cassette.presentation.core.navigation.Screens
 import fr.cassettelabs.cassette.presentation.core.serverConfiguration.ServerConfigurationEvent
@@ -307,13 +310,17 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                     }
 
                     composable<Screens.TrackList> {
-                        LibraryPlaceholderScreen(
-                            title = Res.string.home_tracks_title,
+                        val viewModel: TrackListViewModel = koinViewModel()
+                        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                        TrackListScreen(
                             contentPadding = subScreenContentPadding,
+                            uiState = uiState,
                             onEvent = { event ->
                                 when (event) {
-                                    LibraryPlaceholderEvent.OnBackClicked -> navController.navigateUp()
+                                    TrackListEvent.OnBackClicked -> navController.navigateUp()
+                                    else -> Unit
                                 }
+                                viewModel.onEvent(event)
                             },
                         )
                     }

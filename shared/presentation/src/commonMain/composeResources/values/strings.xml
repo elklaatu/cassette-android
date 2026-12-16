@@ -243,6 +243,12 @@
     <string name="playlist_create_tracks_empty_title">No tracks available</string>
     <string name="playlist_create_tracks_empty_description">Browse your albums to discover tracks you can add to a playlist.</string>
 
+    <!-- Track List -->
+    <string name="track_list_empty_description">Songs from your server will appear here.</string>
+    <string name="track_list_empty_title">No tracks yet</string>
+    <string name="track_list_loading_tracks">Loading tracks</string>
+    <string name="track_list_title">Tracks</string>
+
     <!-- Playlist Detail -->
     <string name="playlist_detail_loading_message">Loading playlist</string>
     <string name="playlist_detail_tracks_loading_message">Loading playlist tracks</string>

@@ -6,6 +6,7 @@ import fr.cassettelabs.cassette.data.remote.dto.LyricsBySongIdResponseDto
 import fr.cassettelabs.cassette.data.remote.dto.LyricsResponseDto
 import fr.cassettelabs.cassette.data.remote.dto.PingResponseDto
 import fr.cassettelabs.cassette.data.remote.dto.toDomain
+import fr.cassettelabs.cassette.domain.models.Track
 import fr.cassettelabs.cassette.domain.models.TrackLyrics
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -15,7 +16,17 @@ import io.ktor.client.request.parameter
 internal class TrackRemoteDataSourceImpl(
     private val serverConfigurationDao: ServerConfigurationDao,
     private val httpClient: HttpClient,
+    private val searchRemoteDataSource: SearchRemoteDataSourceImpl,
 ) {
+    suspend fun getAllTracks(size: Int = ALL_TRACKS_SIZE): List<Track> =
+        searchRemoteDataSource
+            .search(
+                query = "*",
+                artistCount = 0,
+                albumCount = 0,
+                songCount = size,
+            ).songs
+
     suspend fun setTrackStarred(
         trackId: String,
         isStarred: Boolean,
@@ -123,5 +134,9 @@ internal class TrackRemoteDataSourceImpl(
             throw IllegalStateException("Subsonic getLyrics failed")
         }
         return subsonicResponse.lyrics?.toDomain()
+    }
+
+    private companion object {
+        const val ALL_TRACKS_SIZE = 500
     }
 }
