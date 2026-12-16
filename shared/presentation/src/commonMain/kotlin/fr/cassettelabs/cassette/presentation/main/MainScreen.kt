@@ -67,8 +67,6 @@ import fr.cassettelabs.cassette.presentation.core.theme.CassetteBottomBarContent
 import fr.cassettelabs.cassette.presentation.home.HomeEvent
 import fr.cassettelabs.cassette.presentation.home.HomeScreen
 import fr.cassettelabs.cassette.presentation.home.HomeViewModel
-import fr.cassettelabs.cassette.presentation.libraryPlaceholder.LibraryPlaceholderEvent
-import fr.cassettelabs.cassette.presentation.libraryPlaceholder.LibraryPlaceholderScreen
 import fr.cassettelabs.cassette.presentation.main.core.MainTab
 import fr.cassettelabs.cassette.presentation.nowPlaying.NowPlayingEvent
 import fr.cassettelabs.cassette.presentation.nowPlaying.NowPlayingScreen

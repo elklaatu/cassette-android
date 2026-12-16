@@ -28,6 +28,7 @@ ROOT_ALLOWLIST = frozenset(
         ".git",
         ".github",
         ".gitignore",
+        ".gradle",  # local Gradle cache (gitignored)
         ".kotlin",
         ".opencode",
         "AGENTS.md",
@@ -37,6 +38,7 @@ ROOT_ALLOWLIST = frozenset(
         "RULES.md",
         "STATE.md",
         "androidApp",
+        "build",  # root Gradle build dir (gitignored)
         "build.gradle.kts",
         "desktopApp",
         "docs",

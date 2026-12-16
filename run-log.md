@@ -4,6 +4,34 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 ---
 
+## 2026-12-16 — Near-term features landed on main branch tip
+
+**Context**
+
+- BACKLOG/STATE claimed L1–L4, S1–S2, P1–P2a, I1a, H0–H1 done while `main` still had placeholders and missing APIs.
+- Implemented those tickets for real on `cursor/near-term-features-043c`.
+
+**Shipped**
+
+- H0/H1: `.cursor/rules/`, `.cursor/skills/cassette-loop/`, `scripts/check.py`
+- L4: Downloads removed from Home/nav
+- L3: Settings → Local storage (clear library cache)
+- P1: stub add-to-playlist / add-to-queue menus removed
+- P2a: `updatePlaylist.view` + `AddTracksToPlaylistUseCase`
+- I1a: M3U parser + `ImportM3uPlaylistUseCase` + `search3` stack
+- L1/L2: Artists list (`getArtists`) + Tracks list (`search3` songs)
+- S2: Home → Search UI (debounced artists/albums/songs)
+- Removed unused `libraryPlaceholder` package
+
+**Verification**
+
+- `python scripts/check.py`
+- `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm :shared:domain:jvmTest`
+
+**Still ready**
+
+- I1b M3U file picker UI, P2b add-to-playlist picker, P3 add-to-queue, D1a MediaResolver spike
+
 ## 2026-12-16 — LY1 Now Playing lyrics
 
 **Context**
