@@ -10,6 +10,7 @@ interface PlaybackRepository {
     val currentTrack: Flow<Track?>
     val playbackState: Flow<PlaybackState>
     val playbackQueue: Flow<List<Track>>
+    val playbackContext: Flow<PlaybackContext?>
 
     suspend fun play(
         currentTrack: Track,
@@ -35,4 +36,10 @@ interface PlaybackRepository {
         fromIndex: Int,
         toIndex: Int,
     )
+
+    suspend fun enqueueUpcoming(tracks: List<Track>)
+
+    suspend fun clearUpcoming()
+
+    fun upcomingCount(): Int
 }

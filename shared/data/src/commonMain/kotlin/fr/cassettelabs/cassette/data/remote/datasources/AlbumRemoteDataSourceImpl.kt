@@ -26,6 +26,54 @@ internal class AlbumRemoteDataSourceImpl(
 
     suspend fun getAllAlbums(size: Int): List<Album> = getAlbumList(type = "alphabeticalByName", size = size)
 
+    suspend fun getRandomSongs(size: Int): List<Track> {
+        val configuration =
+            serverConfigurationDao.getServerConfiguration()
+                ?: throw IllegalStateException("No server configuration found")
+        val server = configuration.serverConfiguration
+
+        val response =
+            httpClient
+                .get("${server.serverUrl.trimEnd('/')}/rest/getRandomSongs.view") {
+                    parameter("size", size)
+                    parameter("f", "json")
+                }.body<AlbumListResponseDto>()
+
+        val subsonicResponse = response.subsonicResponse
+        if (subsonicResponse.status != "ok") {
+            throw IllegalStateException("Subsonic getRandomSongs failed")
+        }
+
+        return subsonicResponse.randomSongs?.song.orEmpty().map { it.toDomain() }
+    }
+
+    suspend fun searchSongs(
+        query: String,
+        songCount: Int,
+    ): List<Track> {
+        val configuration =
+            serverConfigurationDao.getServerConfiguration()
+                ?: throw IllegalStateException("No server configuration found")
+        val server = configuration.serverConfiguration
+
+        val response =
+            httpClient
+                .get("${server.serverUrl.trimEnd('/')}/rest/search3.view") {
+                    parameter("query", query)
+                    parameter("artistCount", 0)
+                    parameter("albumCount", 0)
+                    parameter("songCount", songCount)
+                    parameter("f", "json")
+                }.body<AlbumListResponseDto>()
+
+        val subsonicResponse = response.subsonicResponse
+        if (subsonicResponse.status != "ok") {
+            throw IllegalStateException("Subsonic search3 failed")
+        }
+
+        return subsonicResponse.searchResult3?.song.orEmpty().map { it.toDomain() }
+    }
+
     suspend fun getStarredLibrary(): StarredLibrary {
         val configuration =
             serverConfigurationDao.getServerConfiguration()

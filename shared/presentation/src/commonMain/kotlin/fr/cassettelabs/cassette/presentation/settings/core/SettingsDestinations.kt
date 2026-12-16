@@ -2,6 +2,7 @@ package fr.cassettelabs.cassette.presentation.settings.core
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Filter
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.ImageAspectRatio
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
@@ -17,6 +18,8 @@ import cassette.shared.presentation.generated.resources.settings_application_inf
 import cassette.shared.presentation.generated.resources.settings_application_information_title
 import cassette.shared.presentation.generated.resources.settings_configuration_subtitle
 import cassette.shared.presentation.generated.resources.settings_configuration_title
+import cassette.shared.presentation.generated.resources.settings_dj_subtitle
+import cassette.shared.presentation.generated.resources.settings_dj_title
 import cassette.shared.presentation.generated.resources.settings_local_storage_subtitle
 import cassette.shared.presentation.generated.resources.settings_local_storage_title
 import cassette.shared.presentation.generated.resources.settings_logs_subtitle
@@ -34,6 +37,8 @@ private val ConfigurationForeground = Color(0xFF047857)
 private val ConfigurationBackground = Color(0xFFD1FAE5)
 private val AppearanceForeground = Color(0xFF7C3AED)
 private val AppearanceBackground = Color(0xFFEDE9FE)
+private val DjForeground = Color(0xFFBE123C)
+private val DjBackground = Color(0xFFFFE4E6)
 
 internal enum class SettingsDestinations(
     val title: StringResource,
@@ -70,6 +75,15 @@ internal enum class SettingsDestinations(
         iconForegroundColor = AppearanceForeground,
         iconBackgroundColor = AppearanceBackground,
         destination = Screens.SettingsAppearance
+    ),
+    Dj(
+        title = Res.string.settings_dj_title,
+        subTitle = Res.string.settings_dj_subtitle,
+        icon = Icons.Rounded.GraphicEq,
+        iconShape = MaterialShapes.Sunny,
+        iconForegroundColor = DjForeground,
+        iconBackgroundColor = DjBackground,
+        destination = Screens.SettingsDj
     ),
     Logs(
         title = Res.string.settings_logs_title,

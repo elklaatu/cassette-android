@@ -41,6 +41,7 @@ import io.ktor.http.encodedPath
 internal class PlaybackRepositoryImpl(
     private val serverConfigurationDao: ServerConfigurationDao,
     private val playbackQueueDao: PlaybackQueueDao,
+    private val trackDao: fr.cassettelabs.cassette.data.local.dao.TrackDao,
     private val cipherHelper: CipherHelper,
     private val playerEngine: PlayerEngine,
     private val mediaSessionController: PlatformMediaSessionController,
@@ -55,6 +56,9 @@ internal class PlaybackRepositoryImpl(
 
     private val _playbackQueue = MutableStateFlow<List<Track>>(emptyList())
     override val playbackQueue: StateFlow<List<Track>> = _playbackQueue
+
+    private val _playbackContext = MutableStateFlow<PlaybackContext?>(null)
+    override val playbackContext: StateFlow<PlaybackContext?> = _playbackContext
 
     private val scope = CoroutineScope(SupervisorJob() + coroutineDispatchers.mainImmediate)
     private var positionUpdatesJob: Job? = null
@@ -114,10 +118,36 @@ internal class PlaybackRepositoryImpl(
                 isShuffleEnabled = queueState.isShuffleEnabled,
                 repeatMode = queueState.repeatMode,
             )
+        _playbackContext.value = context
         updatePlaybackQueue()
         persistQueue(positionMs = 0L)
         playTrack(currentTrack = currentTrack, positionMs = 0L, shouldPlay = true)
     }
+
+    override suspend fun enqueueUpcoming(tracks: List<Track>) {
+        if (tracks.isEmpty()) return
+        val existingIds = (listOfNotNull(queueState.current) + queueState.userQueue + queueState.contextQueue + queueState.history)
+            .map { it.id }
+            .toHashSet()
+        val uniqueTracks = tracks.filter { existingIds.add(it.id) }
+        if (uniqueTracks.isEmpty()) return
+
+        withContext(coroutineDispatchers.io) {
+            trackDao.insertTracks(uniqueTracks.map { it.toTrackEntity() })
+        }
+
+        queueState = queueState.copy(userQueue = queueState.userQueue + uniqueTracks)
+        updatePlaybackQueue()
+        persistQueue(positionMs = playerEngine.currentPosition)
+    }
+
+    override suspend fun clearUpcoming() {
+        queueState = queueState.copy(userQueue = emptyList(), contextQueue = emptyList())
+        updatePlaybackQueue()
+        persistQueue(positionMs = playerEngine.currentPosition)
+    }
+
+    override fun upcomingCount(): Int = queueState.userQueue.size + queueState.contextQueue.size
 
     override fun play() {
         val currentTrack = _currentTrack.value
@@ -265,6 +295,7 @@ internal class PlaybackRepositoryImpl(
             )
         restoredPositionMs = session.currentPositionMs
         _currentTrack.value = queueState.current
+        _playbackContext.value = queueState.context
         updatePlaybackQueue()
         updatePlaybackState(positionMs = session.currentPositionMs)
     }
@@ -459,5 +490,17 @@ private fun PlaybackQueueItemWithTrack.toDomain(): Track =
         albumName = albumName,
         coverArt = coverArtId,
         coverArtFilePath = coverArtFilePath,
+        starredAt = starredAt,
+    )
+
+private fun Track.toTrackEntity(): fr.cassettelabs.cassette.data.local.entities.TrackEntity =
+    fr.cassettelabs.cassette.data.local.entities.TrackEntity(
+        id = id,
+        title = title,
+        artist = artist,
+        artistId = artistId,
+        durationSeconds = durationSeconds,
+        albumName = albumName,
+        coverArt = coverArt,
         starredAt = starredAt,
     )

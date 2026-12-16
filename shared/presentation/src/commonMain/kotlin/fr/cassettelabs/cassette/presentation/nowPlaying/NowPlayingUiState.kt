@@ -17,6 +17,9 @@ internal data class NowPlayingUiState(
     val isShuffleEnabled: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.Off,
     val isStarred: Boolean = false,
+    val isLlmConfigured: Boolean = false,
+    val isDjActive: Boolean = false,
+    val djStatusMessage: String? = null,
 ) : UiState {
     val progress: Float =
         if (durationSeconds > 0) {

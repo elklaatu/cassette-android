@@ -32,4 +32,18 @@ internal sealed interface HomeEvent : Event {
     data object OnDownloadsClicked : HomeEvent
 
     data object OnQueueClicked : HomeEvent
+
+    data object OnDjClicked : HomeEvent
+
+    data object OnDjDialogDismissed : HomeEvent
+
+    data class OnDjVibeChanged(
+        val value: String,
+    ) : HomeEvent
+
+    data object OnDjStartConfirmed : HomeEvent
+
+    data object OnDjStopClicked : HomeEvent
+
+    data object OnDjConfigureClicked : HomeEvent
 }

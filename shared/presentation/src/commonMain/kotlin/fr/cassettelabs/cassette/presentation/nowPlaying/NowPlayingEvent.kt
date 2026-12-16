@@ -26,4 +26,8 @@ internal sealed interface NowPlayingEvent : Event {
     data class OnSeekChanged(
         val progress: Float,
     ) : NowPlayingEvent
+
+    data object OnDjToggleClicked : NowPlayingEvent
+
+    data object OnDjConfigureClicked : NowPlayingEvent
 }

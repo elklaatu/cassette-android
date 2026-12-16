@@ -3,14 +3,21 @@ package fr.cassettelabs.cassette.presentation.home
 import androidx.lifecycle.viewModelScope
 import fr.cassettelabs.cassette.core.logger.Logger
 import fr.cassettelabs.cassette.domain.models.CoverArtLoadingStatus
+import fr.cassettelabs.cassette.domain.models.DjSessionState
 import fr.cassettelabs.cassette.domain.usecases.GetAlbumCoverArtUseCase
+import fr.cassettelabs.cassette.domain.usecases.GetCurrentTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetPlaylistCoverArtUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumList.GetAllAlbumsUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumList.RefreshAlbumsUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.GetDjSessionStateUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.GetDjSettingsUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.StartDjSessionUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.StopDjSessionUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistList.GetAllPlaylistsUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistList.RefreshPlaylistsUseCase
 import fr.cassettelabs.cassette.presentation.core.mvi.BaseViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -22,6 +29,11 @@ internal class HomeViewModel(
     private val getAllPlaylistsUseCase: GetAllPlaylistsUseCase,
     private val refreshPlaylistsUseCase: RefreshPlaylistsUseCase,
     private val getPlaylistCoverArtUseCase: GetPlaylistCoverArtUseCase,
+    private val getDjSettingsUseCase: GetDjSettingsUseCase,
+    private val getDjSessionStateUseCase: GetDjSessionStateUseCase,
+    private val startDjSessionUseCase: StartDjSessionUseCase,
+    private val stopDjSessionUseCase: StopDjSessionUseCase,
+    private val getCurrentTrackUseCase: GetCurrentTrackUseCase,
     logger: Logger,
 ) : BaseViewModel<HomeUiState, HomeEvent>(
         viewModelName = "HomeViewModel",
@@ -33,6 +45,8 @@ internal class HomeViewModel(
     init {
         observeAlbums()
         observePlaylists()
+        observeDjSettings()
+        observeDjSession()
         refreshLibraryPreviews()
     }
 
@@ -40,7 +54,30 @@ internal class HomeViewModel(
         when (event) {
             is HomeEvent.OnAlbumCoverArtAppeared -> downloadAlbumCoverArtIfNeeded(event.albumId)
             is HomeEvent.OnPlaylistCoverArtAppeared -> downloadPlaylistCoverArtIfNeeded(event.playlistId)
+            HomeEvent.OnDjClicked -> {
+                if (uiState.value.isLlmConfigured) {
+                    if (uiState.value.isDjActive) {
+                        viewModelScope.launch { stopDjSessionUseCase() }
+                    } else {
+                        updateState { it.copy(showDjDialog = true, djStatusMessage = null) }
+                    }
+                }
+            }
+            HomeEvent.OnDjDialogDismissed -> updateState { it.copy(showDjDialog = false) }
+            is HomeEvent.OnDjVibeChanged -> updateState { it.copy(djVibePrompt = event.value) }
+            HomeEvent.OnDjStartConfirmed -> startDj()
+            HomeEvent.OnDjStopClicked -> viewModelScope.launch { stopDjSessionUseCase() }
+            HomeEvent.OnDjConfigureClicked -> Unit
             else -> Unit
+        }
+    }
+
+    private fun startDj() {
+        val vibe = uiState.value.djVibePrompt
+        updateState { it.copy(showDjDialog = false) }
+        viewModelScope.launch {
+            val seed = getCurrentTrackUseCase().first()
+            startDjSessionUseCase(seedTrack = seed, vibePrompt = vibe)
         }
     }
 
@@ -55,6 +92,26 @@ internal class HomeViewModel(
         getAllPlaylistsUseCase()
             .onEach { playlists ->
                 updateState { state -> state.copy(playlists = playlists.take(HOME_PREVIEW_SIZE)) }
+            }.launchIn(viewModelScope)
+    }
+
+    private fun observeDjSettings() {
+        getDjSettingsUseCase()
+            .onEach { settings ->
+                updateState { it.copy(isLlmConfigured = settings.isLlmConfigured) }
+            }.launchIn(viewModelScope)
+    }
+
+    private fun observeDjSession() {
+        getDjSessionStateUseCase()
+            .onEach { state ->
+                val message =
+                    when (state) {
+                        is DjSessionState.Error -> state.message
+                        is DjSessionState.Active -> state.statusMessage
+                        else -> null
+                    }
+                updateState { it.copy(djSessionState = state, djStatusMessage = message) }
             }.launchIn(viewModelScope)
     }
 
@@ -82,20 +139,21 @@ internal class HomeViewModel(
         if (album.coverArtFilePath != null || currentStatus != null || coverArtJobs[albumId]?.isActive == true) return
 
         val coverArtId = album.coverArt ?: album.id
-        coverArtJobs[albumId] = getAlbumCoverArtUseCase(
-            coverArtId = coverArtId,
-            size = COVER_ART_SIZE,
-            albumId = album.id,
-        ).onEach { status ->
-            if (status is CoverArtLoadingStatus.Error) {
-                logger.w("Unable to load home album cover art ${album.id}" + ": " + status.throwable.message)
+        coverArtJobs[albumId] =
+            getAlbumCoverArtUseCase(
+                coverArtId = coverArtId,
+                size = COVER_ART_SIZE,
+                albumId = album.id,
+            ).onEach { status ->
+                if (status is CoverArtLoadingStatus.Error) {
+                    logger.w("Unable to load home album cover art ${album.id}" + ": " + status.throwable.message)
+                }
+                updateState { currentState ->
+                    currentState.copy(albumCoverArtStatuses = currentState.albumCoverArtStatuses + (album.id to status))
+                }
+            }.launchIn(viewModelScope).also { job ->
+                job.invokeOnCompletion { coverArtJobs.remove(albumId) }
             }
-            updateState { currentState ->
-                currentState.copy(albumCoverArtStatuses = currentState.albumCoverArtStatuses + (album.id to status))
-            }
-        }.launchIn(viewModelScope).also { job ->
-            job.invokeOnCompletion { coverArtJobs.remove(albumId) }
-        }
     }
 
     private fun downloadPlaylistCoverArtIfNeeded(playlistId: String) {
@@ -106,20 +164,21 @@ internal class HomeViewModel(
         if (playlist.coverArtFilePath != null || currentStatus != null || coverArtJobs[playlistId]?.isActive == true) return
 
         val coverArtId = playlist.coverArt ?: playlist.id
-        coverArtJobs[playlistId] = getPlaylistCoverArtUseCase(
-            coverArtId = coverArtId,
-            size = COVER_ART_SIZE,
-            playlistId = playlist.id,
-        ).onEach { status ->
-            if (status is CoverArtLoadingStatus.Error) {
-                logger.w("Unable to load home playlist cover art ${playlist.id}" + ": " + status.throwable.message)
+        coverArtJobs[playlistId] =
+            getPlaylistCoverArtUseCase(
+                coverArtId = coverArtId,
+                size = COVER_ART_SIZE,
+                playlistId = playlist.id,
+            ).onEach { status ->
+                if (status is CoverArtLoadingStatus.Error) {
+                    logger.w("Unable to load home playlist cover art ${playlist.id}" + ": " + status.throwable.message)
+                }
+                updateState { currentState ->
+                    currentState.copy(playlistCoverArtStatuses = currentState.playlistCoverArtStatuses + (playlist.id to status))
+                }
+            }.launchIn(viewModelScope).also { job ->
+                job.invokeOnCompletion { coverArtJobs.remove(playlistId) }
             }
-            updateState { currentState ->
-                currentState.copy(playlistCoverArtStatuses = currentState.playlistCoverArtStatuses + (playlist.id to status))
-            }
-        }.launchIn(viewModelScope).also { job ->
-            job.invokeOnCompletion { coverArtJobs.remove(playlistId) }
-        }
     }
 
     private companion object {

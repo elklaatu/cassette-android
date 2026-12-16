@@ -13,6 +13,10 @@ import cassette.shared.presentation.generated.resources.now_playing_pause
 import cassette.shared.presentation.generated.resources.now_playing_play
 import cassette.shared.presentation.generated.resources.now_playing_next
 import cassette.shared.presentation.generated.resources.now_playing_repeat
+import cassette.shared.presentation.generated.resources.now_playing_dj_active
+import cassette.shared.presentation.generated.resources.now_playing_dj_configure
+import cassette.shared.presentation.generated.resources.now_playing_dj_start
+import cassette.shared.presentation.generated.resources.now_playing_dj_stop
 import cassette.shared.presentation.generated.resources.Res
 
 import androidx.compose.foundation.background
@@ -53,6 +57,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -242,6 +247,39 @@ internal fun NowPlayingScreen(
                                 tint = if (uiState.isStarred) MaterialTheme.colorScheme.tertiary else playerContent,
                             )
                         }
+                    }
+
+                    TextButton(
+                        onClick = {
+                            if (uiState.isLlmConfigured) {
+                                onEvent(NowPlayingEvent.OnDjToggleClicked)
+                            } else {
+                                onEvent(NowPlayingEvent.OnDjConfigureClicked)
+                            }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.GraphicEq,
+                            contentDescription = null,
+                            tint = if (uiState.isDjActive) playerAccent else playerContent,
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(
+                            text =
+                                when {
+                                    uiState.isDjActive -> stringResource(Res.string.now_playing_dj_stop)
+                                    uiState.isLlmConfigured -> stringResource(Res.string.now_playing_dj_start)
+                                    else -> stringResource(Res.string.now_playing_dj_configure)
+                                },
+                            color = if (uiState.isDjActive) playerAccent else playerContent,
+                        )
+                    }
+                    if (uiState.isDjActive) {
+                        Text(
+                            text = uiState.djStatusMessage ?: stringResource(Res.string.now_playing_dj_active),
+                            color = playerContent.copy(alpha = 0.72f),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
                     }
 
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

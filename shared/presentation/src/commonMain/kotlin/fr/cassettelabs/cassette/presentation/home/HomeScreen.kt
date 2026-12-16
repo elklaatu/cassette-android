@@ -33,14 +33,27 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import cassette.shared.presentation.generated.resources.home_dj_active
+import cassette.shared.presentation.generated.resources.home_dj_configure
+import cassette.shared.presentation.generated.resources.home_dj_description
+import cassette.shared.presentation.generated.resources.home_dj_dialog_confirm
+import cassette.shared.presentation.generated.resources.home_dj_dialog_dismiss
+import cassette.shared.presentation.generated.resources.home_dj_dialog_title
+import cassette.shared.presentation.generated.resources.home_dj_title
+import cassette.shared.presentation.generated.resources.home_dj_vibe_label
+import cassette.shared.presentation.generated.resources.home_dj_vibe_placeholder
 import fr.cassettelabs.cassette.domain.models.Album
 import fr.cassettelabs.cassette.domain.models.CoverArtLoadingStatus
 import fr.cassettelabs.cassette.domain.models.Playlist
@@ -91,6 +104,28 @@ internal fun HomeScreen(
                     text = stringResource(Res.string.home_subtitle),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                val djDescription =
+                    when {
+                        uiState.isDjActive -> stringResource(Res.string.home_dj_active)
+                        uiState.isLlmConfigured -> stringResource(Res.string.home_dj_description)
+                        else -> stringResource(Res.string.home_dj_configure)
+                    }
+                HomeSectionCard(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    title = stringResource(Res.string.home_dj_title),
+                    description = uiState.djStatusMessage ?: djDescription,
+                    icon = Icons.Rounded.GraphicEq,
+                    onClick = {
+                        if (uiState.isLlmConfigured) {
+                            onEvent(HomeEvent.OnDjClicked)
+                        } else {
+                            onEvent(HomeEvent.OnDjConfigureClicked)
+                        }
+                    },
                 )
             }
 
@@ -191,6 +226,33 @@ internal fun HomeScreen(
                 )
             }
         }
+    }
+
+    if (uiState.showDjDialog) {
+        AlertDialog(
+            onDismissRequest = { onEvent(HomeEvent.OnDjDialogDismissed) },
+            title = { Text(stringResource(Res.string.home_dj_dialog_title)) },
+            text = {
+                OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = uiState.djVibePrompt,
+                    onValueChange = { onEvent(HomeEvent.OnDjVibeChanged(it)) },
+                    label = { Text(stringResource(Res.string.home_dj_vibe_label)) },
+                    placeholder = { Text(stringResource(Res.string.home_dj_vibe_placeholder)) },
+                    singleLine = false,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { onEvent(HomeEvent.OnDjStartConfirmed) }) {
+                    Text(stringResource(Res.string.home_dj_dialog_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onEvent(HomeEvent.OnDjDialogDismissed) }) {
+                    Text(stringResource(Res.string.home_dj_dialog_dismiss))
+                }
+            },
+        )
     }
 }
 

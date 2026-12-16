@@ -5,8 +5,13 @@ import fr.cassettelabs.cassette.core.logger.Logger
 import fr.cassettelabs.cassette.domain.models.CoverArtLoadingStatus
 import fr.cassettelabs.cassette.domain.models.RepeatMode
 import fr.cassettelabs.cassette.domain.models.Track
+import fr.cassettelabs.cassette.domain.models.DjSessionState
 import fr.cassettelabs.cassette.domain.usecases.GetAlbumCoverArtUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetCurrentTrackUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.GetDjSessionStateUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.GetDjSettingsUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.StartDjSessionUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.StopDjSessionUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackStateUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.PausePlaybackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.PlayCurrentTrackUseCase
@@ -17,6 +22,7 @@ import fr.cassettelabs.cassette.domain.usecases.playback.SkipToNextTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.SkipToPreviousTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.SetTrackStarredUseCase
 import fr.cassettelabs.cassette.presentation.core.mvi.BaseViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -31,7 +37,11 @@ internal class NowPlayingViewModel(
     private val skipToNextTrackUseCase: SkipToNextTrackUseCase,
     private val skipToPreviousTrackUseCase: SkipToPreviousTrackUseCase,
     private val setTrackStarredUseCase: SetTrackStarredUseCase,
-    getCurrentTrackUseCase: GetCurrentTrackUseCase,
+    private val getDjSettingsUseCase: GetDjSettingsUseCase,
+    private val getDjSessionStateUseCase: GetDjSessionStateUseCase,
+    private val startDjSessionUseCase: StartDjSessionUseCase,
+    private val stopDjSessionUseCase: StopDjSessionUseCase,
+    private val getCurrentTrackUseCase: GetCurrentTrackUseCase,
     getPlaybackStateUseCase: GetPlaybackStateUseCase,
     logger: Logger,
 ) : BaseViewModel<NowPlayingUiState, NowPlayingEvent>(
@@ -45,7 +55,13 @@ internal class NowPlayingViewModel(
                 if (currentTrack != null) {
                     updateCurrentTrack(currentTrack)
                 } else {
-                    updateState { NowPlayingUiState() }
+                    updateState {
+                        NowPlayingUiState(
+                            isLlmConfigured = it.isLlmConfigured,
+                            isDjActive = it.isDjActive,
+                            djStatusMessage = it.djStatusMessage,
+                        )
+                    }
                 }
             }.launchIn(viewModelScope)
 
@@ -63,6 +79,26 @@ internal class NowPlayingViewModel(
                         repeatMode = playbackState.repeatMode,
                     )
                 }
+            }.launchIn(viewModelScope)
+
+        getDjSettingsUseCase()
+            .onEach { settings ->
+                updateState { it.copy(isLlmConfigured = settings.isLlmConfigured) }
+            }.launchIn(viewModelScope)
+
+        getDjSessionStateUseCase()
+            .onEach { state ->
+                val active =
+                    state is DjSessionState.Active ||
+                        state is DjSessionState.Refilling ||
+                        state is DjSessionState.Starting
+                val message =
+                    when (state) {
+                        is DjSessionState.Error -> state.message
+                        is DjSessionState.Active -> state.statusMessage
+                        else -> null
+                    }
+                updateState { it.copy(isDjActive = active, djStatusMessage = message) }
             }.launchIn(viewModelScope)
     }
 
@@ -95,6 +131,19 @@ internal class NowPlayingViewModel(
                 updateState {
                     it.copy(currentPositionSeconds = positionSeconds)
                 }
+            }
+            NowPlayingEvent.OnDjToggleClicked -> toggleDj()
+            NowPlayingEvent.OnDjConfigureClicked -> Unit
+        }
+    }
+
+    private fun toggleDj() {
+        viewModelScope.launch {
+            if (uiState.value.isDjActive) {
+                stopDjSessionUseCase()
+            } else {
+                val seed = getCurrentTrackUseCase().first() ?: return@launch
+                startDjSessionUseCase(seedTrack = seed, vibePrompt = null)
             }
         }
     }
