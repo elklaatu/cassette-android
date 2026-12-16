@@ -126,12 +126,12 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 
 ### I1b — Import playlist file picker UI
 - Pillar: library
-- Status: ready
+- Status: done
 - Goal: From Playlists, pick an `.m3u` / `.m3u8` file and run I1a, showing match summary or error.
 - Touches: `playlistList/` (or new import screen), Android file picker wiring, strings, presentation DI
 - Accept: `./gradlew :shared:presentation:compileKotlinJvm` (or assembleDebug); user can import an M3U and see a new server playlist (or a clear failure).
 - Skill: jetpack-compose-ui
-- Notes: Uses `ImportM3uPlaylistUseCase` from I1a. Prefer SAF on Android.
+- Notes: Uses `ImportM3uPlaylistUseCase` from I1a. Prefer SAF on Android. Import FAB on Playlists list; Android OpenDocument (SAF); match summary / error dialogs.
 
 ### P2b — Add-to-playlist picker UI
 - Pillar: library

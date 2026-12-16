@@ -32,6 +32,7 @@ ROOT_ALLOWLIST = frozenset(
         ".kotlin",
         ".opencode",
         "AGENTS.md",
+        "CHANGELOG.md",
         "CLAUDE.md",
         "LICENSE",
         "README.md",

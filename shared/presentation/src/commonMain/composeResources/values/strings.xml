@@ -247,6 +247,16 @@
     <string name="playlist_list_empty_title">No playlists yet</string>
     <string name="playlist_list_error_description">Check your server connection and try again.</string>
     <string name="playlist_list_error_title">Unable to load playlists</string>
+    <string name="playlist_list_import_dismiss">OK</string>
+    <string name="playlist_list_import_error_message">Could not import this playlist. Check the file and your server connection.</string>
+    <string name="playlist_list_import_error_title">Import failed</string>
+    <string name="playlist_list_import_invalid_file">Choose an .m3u or .m3u8 playlist file.</string>
+    <string name="playlist_list_import_playlist">Import playlist</string>
+    <string name="playlist_list_import_read_error">Could not read the selected file.</string>
+    <string name="playlist_list_import_success_message">"%1$s" created with %2$d of %3$d tracks matched (%4$d unmatched).</string>
+    <string name="playlist_list_import_success_title">Playlist imported</string>
+    <string name="playlist_list_import_unsupported">Playlist import is only available on Android.</string>
+    <string name="playlist_list_importing">Importing playlist</string>
     <string name="playlist_list_loading_playlists">Loading playlists</string>
     <string name="playlist_list_retry">Retry</string>
     <string name="playlist_list_tab_title">Playlists</string>

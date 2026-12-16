@@ -4,6 +4,32 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 ---
 
+## 2026-12-16 — I1b Import playlist file picker UI
+
+**Context**
+
+- Domain import (`ImportM3uPlaylistUseCase`) was ready; Playlists list needed a file pick + match summary UI.
+
+**Shipped**
+
+- Playlists list: import FAB alongside create; Android SAF `OpenDocument` for `.m3u` / `.m3u8`
+- ViewModel runs `ImportM3uPlaylistUseCase`, refreshes list, shows match summary or clear error dialog
+- Non-Android targets report unsupported via expect/actual picker
+- Hygiene allowlist: include root `CHANGELOG.md` so `scripts/check.py` passes
+
+**Verification**
+
+- `python3 scripts/check.py` — OK
+- `./gradlew :shared:presentation:compileKotlinJvm` — BUILD SUCCESSFUL
+- `assembleDebug` skipped (no Android SDK / `ANDROID_HOME` in this environment)
+
+**Deferred**
+
+- Desktop/iOS native file pickers
+- Navigate to imported playlist detail on dialog confirm
+
+---
+
 ## 2026-12-16 — Near-term features landed on main branch tip
 
 **Context**
