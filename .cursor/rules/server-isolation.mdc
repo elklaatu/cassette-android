@@ -1,0 +1,34 @@
+---
+description: Keep personal Navidrome off the agent/dev hot path
+alwaysApply: true
+---
+
+# Server resource isolation
+
+Cassette talks to the user’s Subsonic/Navidrome server. Agent and routine
+dev work must not load or mutate that personal server.
+
+## Allowed verification targets (prefer earlier)
+
+1. **Offline** — Gradle compile + unit/JVM tests, including Subsonic JSON
+   fixtures / Ktor `MockEngine` under `shared/data` (see
+   `docs/dev/server-isolation.md`).
+2. **Disposable live** — local Docker Navidrome from `docker/navidrome/`, or
+   the public Navidrome demo, only when a ticket’s Accept explicitly needs a
+   real HTTP Subsonic server.
+3. **Personal / production Navidrome** — **forbidden** for agent ticks and
+   default Accept. Only the human may opt in (for example device confirmation
+   on their phone). Do not store personal server URLs or passwords in the
+   repo, tickets, run-log, or agent secrets without an explicit human request.
+
+## Ticket Accept
+
+- Prefer Accept that passes without any network Subsonic call.
+- If a live server is required, Notes must name `docker/navidrome` or the
+  public demo — never “my Navidrome” / a private hostname.
+- Do not invent live-probe steps that hit credentials on the agent machine.
+
+## Mutations
+
+Against disposable servers only when Accept requires it. Never create,
+update, or delete playlists/library data on a personal server from an agent.

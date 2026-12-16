@@ -30,6 +30,8 @@
 - Focus a single JVM/unit test with Gradle's filter when the selected task supports it, for example `./gradlew :shared:domain:jvmTest --tests 'fr.cassettelabs.cassette.ExampleTest'`.
 - Android lint exists only via AGP tasks; run `./gradlew :androidApp:lint` or the relevant Android/KMP module lint task when available.
 - Instrumentation tests require a connected Android device/emulator: `./gradlew :androidApp:connectedDebugAndroidTest`.
+- Loop hygiene: `python3 scripts/check.py`.
+- **Server isolation:** do not verify against a personal Navidrome. Prefer offline Gradle/tests and Subsonic fixtures (`shared/data` commonTest helpers). Optional disposable live target: `docker/navidrome` or the public Navidrome demo. Details: `docs/dev/server-isolation.md`.
 
 ## Toolchain Notes
 - Gradle daemon toolchain is pinned to Java 21 in `gradle/gradle-daemon-jvm.properties`; source/target compatibility is Java 11.

@@ -14,7 +14,7 @@ Use this for a single development tick against `docs/loop/BACKLOG.md`.
 3. **Claim** — Set that ticket’s Status to `doing`. Confirm no other ticket is `doing` (see [.cursor/rules/backlog.mdc](../../rules/backlog.mdc)).
 4. **Prep** — If the ticket lists a Skill, read it before editing. Prefer Android behaviour when platforms trade off ([RULES.md](../../../RULES.md) / [AGENTS.md](../../../AGENTS.md)).
 5. **Implement** — Stay within Goal / Touches. Avoid drive-by refactors and unrelated tickets.
-6. **Verify** — Run or check the ticket’s Accept criteria. Also run `python scripts/check.py` when present.
+6. **Verify** — Run or check the ticket’s Accept criteria. Also run `python3 scripts/check.py` when present. Prefer offline checks and Subsonic fixtures; do **not** hit the user’s personal Navidrome ([server-isolation.mdc](../../rules/server-isolation.mdc), [docs/dev/server-isolation.md](../../../docs/dev/server-isolation.md)).
 7. **Close** — Set Status to `done`. Update `STATE.md` if behaviour, schema, surfaces, or verification changed ([.cursor/rules/state.mdc](../../rules/state.mdc)). Append a short dated section to `run-log.md` (shipped / verification / deferred).
 8. **Stop** — One ticket per tick ([.cursor/rules/loop.mdc](../../rules/loop.mdc)).
 
@@ -26,3 +26,4 @@ If Accept cannot be met, set Status to `blocked` and write in Notes what is wait
 
 - Starting a second ticket in the same tick
 - Inventing large new epics without a backlog entry (add a follow-up under “Found while working” instead)
+- Live probes or mutations against a personal / production music server

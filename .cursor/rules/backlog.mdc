@@ -39,3 +39,6 @@ Every ticket uses exactly one of:
 - Prefer the first `ready` ticket from the top of the queue.
 - Do not mark `done` until Accept is satisfied (or explicitly waived in Notes with a reason).
 - Keep Accept concrete: a runnable check or an observable fact.
+- Prefer Accept that needs no personal-server network (Gradle / fixtures).
+  Live Subsonic Accept must name Docker Navidrome or the public demo — see
+  `.cursor/rules/server-isolation.mdc`.

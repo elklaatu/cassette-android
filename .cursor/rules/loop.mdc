@@ -20,5 +20,12 @@ One tick = one backlog ticket.
 
 ## Hygiene
 
-Before claiming done, run `python scripts/check.py` when scripts exist.
+Before claiming done, run `python3 scripts/check.py` when scripts exist.
 Full skill: `.cursor/skills/cassette-loop/SKILL.md`.
+
+## Server isolation
+
+Do not verify against the user’s personal Navidrome. Prefer offline
+compile/tests and Subsonic fixtures; use `docker/navidrome` or the public
+demo only when Accept requires a live Subsonic server. See
+`.cursor/rules/server-isolation.mdc` and `docs/dev/server-isolation.md`.

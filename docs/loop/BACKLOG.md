@@ -17,6 +17,14 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 
 ## Queue
 
+### SR1 — Server resource isolation (policy + Docker + fixtures)
+- Pillar: server
+- Status: done
+- Goal: Keep personal Navidrome off agent/dev verification via policy, disposable Docker Navidrome, and Subsonic MockEngine fixtures.
+- Touches: `.cursor/rules/server-isolation.mdc`, loop/backlog/skill docs, `docs/dev/server-isolation.md`, `docker/navidrome/`, `shared/data` commonTest Subsonic fixtures, `scripts/repo_hygiene.py`, `STATE.md` / run-log
+- Accept: `python3 scripts/check.py`; `./gradlew :shared:data:jvmTest` (fixture tests pass with no live Subsonic host)
+- Notes: Personal server probes forbidden for agents; Docker or public demo only when Accept requires live HTTP.
+
 ### LY1 — Now Playing lyrics
 - Pillar: parity
 - Status: done
@@ -167,6 +175,7 @@ Priority: **P2b → P3 → I1b → D1a**.
 
 ## Found while working
 
+- **SR1:** Agent/dev verification hierarchy is offline fixtures → `docker/navidrome` / public demo → never personal Navidrome. Extend `SubsonicFixtures` when a ticket needs a new response shape.
 - iOS Cassette / SwiftSonic remain the API and UX north star; do not paste Swift — port contracts and IA.
 - Sister engineering patterns live under `C:\Users\acer\Documents\GitHub\` (Atlas loop, boardwise STATE, crypto-state hygiene).
 - **S1/S2:** OpenSubsonic `search3.view` is enough for v1 search (artists + albums + songs) via `SearchResponseDto` / `SearchLibraryUseCase`. No separate `search2` / local FTS needed for first UI. Optional later: offset/pagination params, server-side musicFolderId.

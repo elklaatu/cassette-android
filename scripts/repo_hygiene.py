@@ -32,6 +32,7 @@ ROOT_ALLOWLIST = frozenset(
         ".kotlin",
         ".opencode",
         "AGENTS.md",
+        "CHANGELOG.md",
         "CLAUDE.md",
         "LICENSE",
         "README.md",
@@ -41,6 +42,7 @@ ROOT_ALLOWLIST = frozenset(
         "build",  # root Gradle build dir (gitignored)
         "build.gradle.kts",
         "desktopApp",
+        "docker",
         "docs",
         "documentation",
         "gradle",
