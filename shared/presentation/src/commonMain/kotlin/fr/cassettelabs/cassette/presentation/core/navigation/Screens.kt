@@ -44,7 +44,13 @@ sealed interface Screens {
     data object SettingsDj : Screens
 
     @Serializable
+    data object SettingsLastFm : Screens
+
+    @Serializable
     data object SettingsServerConfiguration : Screens
+
+    @Serializable
+    data object Stats : Screens
 
     @Serializable
     data object AlbumList : Screens

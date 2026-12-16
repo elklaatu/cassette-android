@@ -12,6 +12,8 @@ import cassette.shared.presentation.generated.resources.home_search_title
 import cassette.shared.presentation.generated.resources.home_show_all
 import cassette.shared.presentation.generated.resources.home_starred_description
 import cassette.shared.presentation.generated.resources.home_starred_title
+import cassette.shared.presentation.generated.resources.home_stats_description
+import cassette.shared.presentation.generated.resources.home_stats_title
 import cassette.shared.presentation.generated.resources.home_subtitle
 import cassette.shared.presentation.generated.resources.home_title
 import cassette.shared.presentation.generated.resources.home_tracks_description
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -136,6 +139,16 @@ internal fun HomeScreen(
                             onEvent(HomeEvent.OnDjConfigureClicked)
                         }
                     },
+                )
+            }
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                HomeSectionCard(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    title = stringResource(Res.string.home_stats_title),
+                    description = stringResource(Res.string.home_stats_description),
+                    icon = Icons.Rounded.Equalizer,
+                    onClick = { onEvent(HomeEvent.OnStatsClicked) },
                 )
             }
 

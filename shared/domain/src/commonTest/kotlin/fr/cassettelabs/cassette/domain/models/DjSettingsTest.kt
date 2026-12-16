@@ -40,5 +40,30 @@ class DjSettingsTest {
                 lastFmApiKey = "key",
             ).isLastFmConfigured,
         )
+        assertFalse(
+            DjSettings(
+                lastFmEnabled = false,
+                lastFmUsername = "user",
+                lastFmApiKey = "key",
+            ).isLastFmConfigured,
+        )
+    }
+
+    @Test
+    fun hasLastFmCredentials_ignoresEnabledFlag() {
+        assertTrue(
+            DjSettings(
+                lastFmEnabled = false,
+                lastFmUsername = "user",
+                lastFmApiKey = "key",
+            ).hasLastFmCredentials,
+        )
+        assertFalse(
+            DjSettings(
+                lastFmEnabled = true,
+                lastFmUsername = "user",
+                lastFmApiKey = "",
+            ).hasLastFmCredentials,
+        )
     }
 }

@@ -19,9 +19,11 @@ import fr.cassettelabs.cassette.presentation.search.SearchViewModel
 import fr.cassettelabs.cassette.presentation.settings.SettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.appearance.AppearanceSettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.dj.DjSettingsViewModel
+import fr.cassettelabs.cassette.presentation.settings.lastfm.LastFmSettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.logs.SettingsLogsViewModel
 import fr.cassettelabs.cassette.presentation.starred.StarredViewModel
+import fr.cassettelabs.cassette.presentation.stats.StatsViewModel
 import fr.cassettelabs.cassette.presentation.trackList.TrackListViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -37,6 +39,8 @@ val presentationModule =
         viewModelOf(::SettingsViewModel)
         viewModelOf(::AppearanceSettingsViewModel)
         viewModelOf(::DjSettingsViewModel)
+        viewModelOf(::LastFmSettingsViewModel)
+        viewModelOf(::StatsViewModel)
         viewModelOf(::LocalStorageSettingsViewModel)
         viewModelOf(::SettingsLogsViewModel)
         viewModelOf(::AlbumDetailViewModel)

@@ -11,8 +11,11 @@ data class DjSettings(
     val isLlmConfigured: Boolean
         get() = llmBaseUrl.isNotBlank() && llmApiKey.isNotBlank() && llmModel.isNotBlank()
 
+    val hasLastFmCredentials: Boolean
+        get() = lastFmUsername.isNotBlank() && lastFmApiKey.isNotBlank()
+
     val isLastFmConfigured: Boolean
-        get() = lastFmEnabled && lastFmUsername.isNotBlank() && lastFmApiKey.isNotBlank()
+        get() = lastFmEnabled && hasLastFmCredentials
 
     companion object {
         const val DEFAULT_LLM_BASE_URL = "https://api.openai.com/v1"

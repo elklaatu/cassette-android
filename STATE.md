@@ -33,8 +33,9 @@ Product north star: [CassetteLab/cassette](https://github.com/CassetteLab/casset
 | Starred albums + tracks | Shipped | `starred/` |
 | Artist detail (from album / now playing) | Shipped | `artistDetail/` |
 | Now playing + playback queue + lyrics | Shipped | `nowPlaying/` (`getLyricsBySongId` / `getLyrics`), `playbackQueue/` |
-| Settings: info, local storage (clear cache), appearance, logs, server config, logout | Shipped | `settings/**` |
+| Settings: info, local storage (clear cache), appearance, logs, LLM DJ, Last.fm, server config, logout | Shipped | `settings/**` |
 | Server config + custom headers + encrypted credentials | Shipped | `ServerConfiguration*`, cipher helpers |
+| Last.fm stats + Wrapped (12-month) | Shipped | Home → Stats; Settings → Last.fm; shares encrypted credentials with DJ taste (`DjSettings`) |
 
 ## Surfaces (placeholder / stub)
 
@@ -45,7 +46,7 @@ Product north star: [CassetteLab/cassette](https://github.com/CassetteLab/casset
 
 ## Persistence (Room v9)
 
-Entities under `shared/data/.../local/entities/`: server config + custom headers, albums, album tracks, artists, tracks, playlists, playlist tracks, starred albums/tracks, cover art, playback session, playback queue, downloaded tracks.
+Entities under `shared/data/.../local/entities/`: server config + custom headers, albums, album tracks, artists, tracks, playlists, playlist tracks, starred albums/tracks, cover art, playback session, playback queue, DJ settings (LLM + Last.fm credentials), downloaded tracks.
 
 ## Playback
 
@@ -71,7 +72,7 @@ python3 scripts/check.py
 
 ## Open product gaps (vs iOS Cassette)
 
-Offline Downloads UI (D1c), ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Continuous LLM DJ radio shipped (Settings → DJ); chat/tool DJ later. Next ready ticket: D1c Downloads screen. Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
+Offline Downloads UI (D1c), ListenBrainz (direct), mood/AudioMuse, multi-server, store release. Continuous LLM DJ radio shipped (Settings → DJ); chat/tool DJ later. Last.fm stats/Wrapped read via user API key (Settings → Last.fm); scrobble write path remains Navidrome + client `scrobble.view` (SC1). Next ready ticket: D1c Downloads screen. Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). See README roadmap.
 
 ## Agent loop
 

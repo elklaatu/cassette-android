@@ -55,6 +55,11 @@ import fr.cassettelabs.cassette.domain.usecases.dj.StopDjSessionUseCase
 import fr.cassettelabs.cassette.domain.usecases.dj.GetDjSessionStateUseCase
 import fr.cassettelabs.cassette.domain.usecases.dj.TestDjLlmConnectionUseCase
 import fr.cassettelabs.cassette.domain.usecases.dj.TestDjLastFmConnectionUseCase
+import fr.cassettelabs.cassette.domain.usecases.lastfm.ConnectLastFmUseCase
+import fr.cassettelabs.cassette.domain.usecases.lastfm.DisconnectLastFmUseCase
+import fr.cassettelabs.cassette.domain.usecases.lastfm.GetLastFmConfigurationUseCase
+import fr.cassettelabs.cassette.domain.usecases.lastfm.GetLastFmStatsUseCase
+import fr.cassettelabs.cassette.domain.usecases.lastfm.GetLastFmWrappedUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.SetAlbumStarredUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.GetStarredLibraryUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.SetTrackStarredUseCase
@@ -132,4 +137,11 @@ val domainModule =
         singleOf(::GetDjSessionStateUseCase)
         singleOf(::TestDjLlmConnectionUseCase)
         singleOf(::TestDjLastFmConnectionUseCase)
+
+        // Last.fm stats
+        singleOf(::GetLastFmConfigurationUseCase)
+        singleOf(::ConnectLastFmUseCase)
+        singleOf(::DisconnectLastFmUseCase)
+        singleOf(::GetLastFmStatsUseCase)
+        singleOf(::GetLastFmWrappedUseCase)
     }
