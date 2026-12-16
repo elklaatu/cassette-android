@@ -1,22 +1,21 @@
 package fr.cassettelabs.cassette.data.repositories
 
 import fr.cassettelabs.cassette.core.coroutines.CoroutineDispatchers
-import fr.cassettelabs.cassette.core.helpers.CipherHelper
 import fr.cassettelabs.cassette.data.local.dao.PlaybackQueueDao
-import fr.cassettelabs.cassette.data.local.dao.ServerConfigurationDao
 import fr.cassettelabs.cassette.data.local.embeddeds.PlaybackQueueItemWithTrack
 import fr.cassettelabs.cassette.data.local.entities.PlaybackQueueItemEntity
 import fr.cassettelabs.cassette.data.local.entities.PlaybackQueueItemSource
 import fr.cassettelabs.cassette.data.local.entities.PlaybackQueueSection
 import fr.cassettelabs.cassette.data.local.entities.PlaybackSessionEntity
 import fr.cassettelabs.cassette.data.remote.ktor.currentTimeMillis
-import fr.cassettelabs.cassette.data.remote.ktor.md5
 import fr.cassettelabs.cassette.data.remote.datasources.TrackRemoteDataSourceImpl
+import fr.cassettelabs.cassette.data.remote.player.MediaResolver
 import fr.cassettelabs.cassette.data.remote.player.PlayerEngine
 import fr.cassettelabs.cassette.data.remote.player.PlayerEngineListener
 import fr.cassettelabs.cassette.data.remote.player.PlayerState
 import fr.cassettelabs.cassette.data.remote.player.PlatformMediaSessionCallbacks
 import fr.cassettelabs.cassette.data.remote.player.PlatformMediaSessionController
+import fr.cassettelabs.cassette.data.remote.player.ResolvedMedia
 import fr.cassettelabs.cassette.data.remote.player.ScrobbleRules
 import fr.cassettelabs.cassette.domain.models.PlaybackContext
 import fr.cassettelabs.cassette.domain.models.PlaybackContextType
@@ -37,15 +36,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.ktor.http.URLBuilder
-import io.ktor.http.encodedPath
 
 internal class PlaybackRepositoryImpl(
-    private val serverConfigurationDao: ServerConfigurationDao,
     private val playbackQueueDao: PlaybackQueueDao,
     private val trackDao: fr.cassettelabs.cassette.data.local.dao.TrackDao,
-    private val cipherHelper: CipherHelper,
     private val playerEngine: PlayerEngine,
+    private val mediaResolver: MediaResolver,
     private val mediaSessionController: PlatformMediaSessionController,
     private val albumRepository: AlbumRepository,
     private val trackRemoteDataSource: TrackRemoteDataSourceImpl,
@@ -277,31 +273,6 @@ internal class PlaybackRepositoryImpl(
         persistQueue(positionMs = playerEngine.currentPosition)
     }
 
-    private suspend fun buildStreamUrl(trackId: String): Pair<String, Map<String, String>> {
-        val configuration =
-            serverConfigurationDao.getServerConfiguration()
-                ?: throw IllegalStateException("No server configuration found")
-        val server = configuration.serverConfiguration
-        val salt = currentTimeMillis().toString(16)
-        val password = cipherHelper.decrypt(server.encryptedPassword)
-        val url =
-            URLBuilder(server.serverUrl.trimEnd('/')).apply {
-                encodedPath = "${encodedPath.trimEnd('/')}/rest/stream.view"
-                parameters.append("id", trackId)
-                parameters.append("u", server.username)
-                parameters.append("t", md5(password + salt))
-                parameters.append("s", salt)
-                parameters.append("v", "1.16.1")
-                parameters.append("c", "Cassette")
-                parameters.append("format", "mp3")
-            }.buildString()
-        val headers =
-            configuration.customHeaders
-                .filter { it.name.isNotBlank() }
-                .associate { customHeader -> customHeader.name to cipherHelper.decrypt(customHeader.encryptedValue) }
-        return url to headers
-    }
-
     private suspend fun restoreQueue() {
         val session = withContext(coroutineDispatchers.io) { playbackQueueDao.getSession(ACTIVE_SESSION_ID) } ?: return
         val items = withContext(coroutineDispatchers.io) { playbackQueueDao.getItemsWithTracks(ACTIVE_SESSION_ID, COVER_ART_SIZE) }
@@ -338,7 +309,12 @@ internal class PlaybackRepositoryImpl(
         positionMs: Long,
         shouldPlay: Boolean,
     ) {
-        val (url, headers) = buildStreamUrl(currentTrack.id)
+        val media = mediaResolver.resolve(currentTrack.id)
+        val (url, headers) =
+            when (media) {
+                is ResolvedMedia.Local -> media.path to emptyMap()
+                is ResolvedMedia.Remote -> media.url to media.headers
+            }
         withContext(coroutineDispatchers.mainImmediate) {
             restoredPositionMs = positionMs
             _currentTrack.value = currentTrack
