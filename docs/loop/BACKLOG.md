@@ -136,7 +136,7 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 
 Ready queue was reordered for user-facing library/playback navigation first. P2b, P3, and I1b shipped together on `cursor/nav-features-combined-7855` (supersedes #6/#7/#8).
 
-Priority: **D1a** next.
+Priority: **D1b** next (D1a done).
 
 ### P2b — Add-to-playlist picker UI
 - Pillar: library
