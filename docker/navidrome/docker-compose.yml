@@ -1,0 +1,18 @@
+# Disposable Navidrome for Cassette agent/dev verification.
+# Does not replace a personal production server — see docs/dev/server-isolation.md
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    ports:
+      - "4533:4533"
+    environment:
+      ND_SCANSCHEDULE: "@every 1h"
+      ND_LOGLEVEL: info
+      ND_SESSIONTIMEOUT: 24h
+      ND_BASEURL: ""
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+    volumes:
+      - ./data:/data
+      - ./music:/music:ro
+    restart: unless-stopped

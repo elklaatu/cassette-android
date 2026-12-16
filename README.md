@@ -94,7 +94,7 @@ You can install the latest version of Cassette directly from GitHub releases. Ju
 ## Requirements
 
 - Android 8.0 (API 26) or later
-- A running Subsonic, OpenSubsonic, or Navidrome server. You can also use the Navidrome demo server: https://www.navidrome.org/demo/
+- A running Subsonic, OpenSubsonic, or Navidrome server. For local/agent verification prefer fixtures or disposable Docker (`docker/navidrome`); see [docs/dev/server-isolation.md](docs/dev/server-isolation.md). You can also use the Navidrome demo: https://www.navidrome.org/demo/
 
 ---
 
