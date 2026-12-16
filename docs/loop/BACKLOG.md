@@ -122,16 +122,13 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 - Goal: Parse an M3U/M3U8 playlist (iTunes-exportable), match songs to the Subsonic library via search, and create the playlist on the server.
 - Touches: new domain parser + `ImportM3uPlaylistUseCase` (or equivalent), `DomainModule`; optional small JVM tests
 - Accept: `./gradlew :shared:domain:compileKotlinJvm` (+ `jvmTest` if added); given M3U text + name, use case returns created playlist and match stats (matched / unmatched counts).
-- Notes: First step toward “bring iTunes playlists over”; UI file picker is I1b. LLM DJ / key-mood tools stay later.
+- Notes: First step toward “bring iTunes playlists over”; UI file picker is I1b. Continuous LLM DJ radio shipped separately; chat/tool DJ still later.
 
-### I1b — Import playlist file picker UI
-- Pillar: library
-- Status: ready
-- Goal: From Playlists, pick an `.m3u` / `.m3u8` file and run I1a, showing match summary or error.
-- Touches: `playlistList/` (or new import screen), Android file picker wiring, strings, presentation DI
-- Accept: `./gradlew :shared:presentation:compileKotlinJvm` (or assembleDebug); user can import an M3U and see a new server playlist (or a clear failure).
-- Skill: jetpack-compose-ui
-- Notes: Uses `ImportM3uPlaylistUseCase` from I1a. Prefer SAF on Android.
+## Triage (2026-12-16)
+
+Ready queue reordered for user-facing library/playback navigation first. Domain deps for P2b / I1b / P3 enqueue already landed. Parallel agent tracks may claim these on separate branches; keep ≤1 `doing` per branch.
+
+Priority: **P2b → P3 → I1b → D1a**.
 
 ### P2b — Add-to-playlist picker UI
 - Pillar: library
@@ -140,16 +137,25 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 - Touches: `albumDetail/`, optional shared picker under `presentation/`, `MainScreen.kt` if needed, strings
 - Accept: `./gradlew :shared:presentation:compileKotlinJvm`; album/track menu offers Add to playlist and selecting a playlist invokes the use case (or shows a real error).
 - Skill: jetpack-compose-ui
-- Notes: Uses `AddTracksToPlaylistUseCase` from P2a.
+- Notes: Uses `AddTracksToPlaylistUseCase` from P2a. P1 removed the menu rows entirely — restore them with a working picker (playlist list → append). Prefer a shared picker composable if playlist detail also needs it. Highest nav value among ready tickets.
 
 ### P3 — Add to queue (append)
 - Pillar: playback
 - Status: ready
 - Goal: Append a track (or album tracks) to the upcoming playback queue without replacing context, and restore the menu action.
-- Touches: `PlaybackRepository` (+ impl / `QueueState`), new use case, `albumDetail/` (and playlist detail if applicable), strings
+- Touches: `albumDetail/` (and playlist detail if applicable), strings; wire existing enqueue API — avoid inventing a second queue
 - Accept: `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm`; Add to queue appears again and appends to `userQueue` (or documented equivalent).
 - Skill: jetpack-compose-ui
-- Notes: Playback already has a `userQueue` concept; expose append rather than inventing a second queue.
+- Notes: `EnqueueUpcomingTracksUseCase` + `PlaybackRepository.enqueueUpcoming` already exist (DJ path). Ticket is mostly restore UI + ViewModel wiring. Overlaps `albumDetail` sheets with P2b — coordinate merge order (land P2b first if both touch the same sheet).
+
+### I1b — Import playlist file picker UI
+- Pillar: library
+- Status: ready
+- Goal: From Playlists, pick an `.m3u` / `.m3u8` file and run I1a, showing match summary or error.
+- Touches: `playlistList/` (or new import screen), Android file picker wiring, strings, presentation DI
+- Accept: `./gradlew :shared:presentation:compileKotlinJvm` (or assembleDebug); user can import an M3U and see a new server playlist (or a clear failure).
+- Skill: jetpack-compose-ui
+- Notes: Uses `ImportM3uPlaylistUseCase` from I1a. Prefer SAF on Android. Independent of P2b/P3 file surfaces — good parallel track.
 
 ### D1a — MediaResolver spike (offline prep)
 - Pillar: parity
@@ -157,6 +163,7 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 - Goal: Spike downloaded → cache → stream resolution against current Media3 playback and propose D1b/D1c tickets (no full offline UI).
 - Touches: `shared/data` playback / player engine notes, `run-log.md`, BACKLOG follow-ups
 - Accept: Written spike in run-log with recommended MediaResolver interface and D1b/D1c tickets after a compiling probe or explicit blocker.
+- Notes: Deferred behind nav-action tickets; no Home Downloads surface until this epic progresses.
 
 ## Found while working
 
@@ -164,4 +171,4 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 - Sister engineering patterns live under `C:\Users\acer\Documents\GitHub\` (Atlas loop, boardwise STATE, crypto-state hygiene).
 - **S1/S2:** OpenSubsonic `search3.view` is enough for v1 search (artists + albums + songs) via `SearchResponseDto` / `SearchLibraryUseCase`. No separate `search2` / local FTS needed for first UI. Optional later: offset/pagination params, server-side musicFolderId.
 - Offline epic continues after D1a (`D1b` download service, `D1c` Downloads screen + Home entry).
-- **LLM DJ (later):** chat that calls tools (search, create/update playlist, optional key/mood analysis). Depends on playlist import + create APIs; keep analysis server-side or user-keyed LLM to preserve no-Cassette-account privacy. Not started.
+- **LLM DJ:** Continuous radio + BYO LLM/Last.fm settings shipped (`DjSessionEngine`, Settings → DJ). Still later: chat that calls tools (search, create/update playlist, optional key/mood analysis); keep analysis server-side or user-keyed LLM to preserve no-Cassette-account privacy.
