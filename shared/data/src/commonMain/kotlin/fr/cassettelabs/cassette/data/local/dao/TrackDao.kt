@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import fr.cassettelabs.cassette.data.local.entities.TrackEntity
 import fr.cassettelabs.cassette.domain.models.Track
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 internal interface TrackDao {
@@ -29,8 +30,21 @@ internal interface TrackDao {
                tracks.starredAt
         FROM tracks
         LEFT JOIN cover_arts ON cover_arts.coverArtId = tracks.coverArt AND cover_arts.size = :coverArtSize
-        ORDER BY tracks.title
+        ORDER BY tracks.title COLLATE NOCASE ASC
         """,
     )
     suspend fun getAllTracks(coverArtSize: Int): List<Track>
+
+    @Query(
+        """
+        SELECT tracks.id, tracks.title, tracks.artist, NULL AS trackNumber,
+               tracks.artistId, tracks.durationSeconds, NULL AS albumId,
+               tracks.albumName, tracks.coverArt, cover_arts.filePath AS coverArtFilePath,
+               tracks.starredAt
+        FROM tracks
+        LEFT JOIN cover_arts ON cover_arts.coverArtId = tracks.coverArt AND cover_arts.size = :coverArtSize
+        ORDER BY tracks.title COLLATE NOCASE ASC
+        """,
+    )
+    fun observeAllTracks(coverArtSize: Int): Flow<List<Track>>
 }

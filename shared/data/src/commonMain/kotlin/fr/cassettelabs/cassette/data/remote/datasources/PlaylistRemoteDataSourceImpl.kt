@@ -92,6 +92,31 @@ internal class PlaylistRemoteDataSourceImpl(
             ?: throw IllegalStateException("Subsonic createPlaylist returned no playlist")
     }
 
+    suspend fun addSongsToPlaylist(
+        playlistId: String,
+        songIds: List<String>,
+    ) {
+        if (songIds.isEmpty()) return
+
+        val configuration =
+            serverConfigurationDao.getServerConfiguration()
+                ?: throw IllegalStateException("No server configuration found")
+        val server = configuration.serverConfiguration
+
+        val response =
+            httpClient
+                .get("${server.serverUrl.trimEnd('/')}/rest/updatePlaylist.view") {
+                    parameter("playlistId", playlistId)
+                    songIds.forEach { songId -> parameter("songIdToAdd", songId) }
+                    parameter("f", "json")
+                }.body<PlaylistListResponseDto>()
+
+        val subsonicResponse = response.subsonicResponse
+        if (subsonicResponse.status != "ok") {
+            throw IllegalStateException("Subsonic updatePlaylist failed")
+        }
+    }
+
     private suspend fun getPlaylistResponse(playlistId: String): PlaylistListResponseDto {
         val configuration =
             serverConfigurationDao.getServerConfiguration()

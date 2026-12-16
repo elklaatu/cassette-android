@@ -43,7 +43,8 @@ Licensed under MPL-2.0.
 - Album, artist, and playlist detail screens
 - Local cache for albums, artists, tracks, playlists, cover art, starred items, and playback data
 - Pull-to-refresh on library screens that sync from your server
-- Artists, tracks, and downloads are present in navigation and are being built incrementally
+- Artists and tracks lists, plus search across artists / albums / songs
+- Offline downloads are on the roadmap (not in the Home hub until ready)
 
 **Server & privacy**
 - Subsonic and OpenSubsonic API support

@@ -1,0 +1,24 @@
+---
+description: One-ticket agent loop — pick, implement, verify, close
+alwaysApply: true
+---
+
+# Agent loop
+
+One tick = one backlog ticket.
+
+## Procedure
+
+1. Read `STATE.md` (and skim recent `run-log.md` if needed).
+2. Open `docs/loop/BACKLOG.md` and take the **first** ticket with Status `ready` from the top of the queue.
+3. Set that ticket to `doing` (ensure no other ticket is `doing`).
+4. If the ticket names a Skill, read it first.
+5. Implement only that ticket’s Goal / Touches.
+6. Verify Accept.
+7. Mark the ticket `done`, update `STATE.md` if behaviour changed, append a short entry to `run-log.md`.
+8. Stop. Do not start another ticket in the same tick unless the human asks.
+
+## Hygiene
+
+Before claiming done, run `python scripts/check.py` when scripts exist.
+Full skill: `.cursor/skills/cassette-loop/SKILL.md`.

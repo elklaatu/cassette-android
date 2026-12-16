@@ -35,6 +35,9 @@ sealed interface Screens {
     data object SettingsAppearance : Screens
 
     @Serializable
+    data object SettingsLocalStorage : Screens
+
+    @Serializable
     data object SettingsLogs : Screens
 
     @Serializable
@@ -50,6 +53,9 @@ sealed interface Screens {
     data object TrackList : Screens
 
     @Serializable
+    data object Search : Screens
+
+    @Serializable
     data object PlaylistList : Screens
 
     @Serializable
@@ -57,9 +63,6 @@ sealed interface Screens {
 
     @Serializable
     data object Starred : Screens
-
-    @Serializable
-    data object Downloads : Screens
 
     @Serializable
     data class AlbumDetail(

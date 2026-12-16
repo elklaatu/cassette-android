@@ -3,6 +3,8 @@ package fr.cassettelabs.cassette.presentation.home
 import fr.cassettelabs.cassette.presentation.core.mvi.Event
 
 internal sealed interface HomeEvent : Event {
+    data object OnSearchClicked : HomeEvent
+
     data object OnArtistsClicked : HomeEvent
 
     data object OnAlbumsClicked : HomeEvent
@@ -28,8 +30,6 @@ internal sealed interface HomeEvent : Event {
     ) : HomeEvent
 
     data object OnStarredClicked : HomeEvent
-
-    data object OnDownloadsClicked : HomeEvent
 
     data object OnQueueClicked : HomeEvent
 }

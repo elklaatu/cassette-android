@@ -16,6 +16,7 @@ import fr.cassettelabs.cassette.data.local.dao.ServerConfigurationDao
 import fr.cassettelabs.cassette.data.local.dao.TrackDao
 import fr.cassettelabs.cassette.data.remote.datasources.AlbumRemoteDataSourceImpl
 import fr.cassettelabs.cassette.data.remote.datasources.PlaylistRemoteDataSourceImpl
+import fr.cassettelabs.cassette.data.remote.datasources.SearchRemoteDataSourceImpl
 import fr.cassettelabs.cassette.data.remote.datasources.TrackRemoteDataSourceImpl
 import fr.cassettelabs.cassette.data.remote.ktor.KtorClientProviderImpl
 import fr.cassettelabs.cassette.data.remote.ktor.plugins.CassetteRequestAuthenticationPluginProvider
@@ -25,12 +26,14 @@ import fr.cassettelabs.cassette.data.repositories.AlbumRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.LyricsRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.PlaybackRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.PlaylistRepositoryImpl
+import fr.cassettelabs.cassette.data.repositories.SearchRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.ServerConfigurationRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.TrackRepositoryImpl
 import fr.cassettelabs.cassette.domain.repositories.AlbumRepository
 import fr.cassettelabs.cassette.domain.repositories.LyricsRepository
 import fr.cassettelabs.cassette.domain.repositories.PlaybackRepository
 import fr.cassettelabs.cassette.domain.repositories.PlaylistRepository
+import fr.cassettelabs.cassette.domain.repositories.SearchRepository
 import fr.cassettelabs.cassette.domain.repositories.ServerConfigurationRepository
 import fr.cassettelabs.cassette.domain.repositories.TrackRepository
 import io.ktor.client.HttpClient
@@ -70,12 +73,14 @@ val dataModule =
 
         singleOf(::AlbumRemoteDataSourceImpl)
         singleOf(::PlaylistRemoteDataSourceImpl)
+        singleOf(::SearchRemoteDataSourceImpl)
         singleOf(::TrackRemoteDataSourceImpl)
 
         singleOf(::ServerConfigurationRepositoryImpl) bind ServerConfigurationRepository::class
         singleOf(::AlbumRepositoryImpl) bind AlbumRepository::class
         singleOf(::PlaylistRepositoryImpl) bind PlaylistRepository::class
         singleOf(::PlaybackRepositoryImpl) bind PlaybackRepository::class
+        singleOf(::SearchRepositoryImpl) bind SearchRepository::class
         singleOf(::TrackRepositoryImpl) bind TrackRepository::class
         singleOf(::LyricsRepositoryImpl) bind LyricsRepository::class
 

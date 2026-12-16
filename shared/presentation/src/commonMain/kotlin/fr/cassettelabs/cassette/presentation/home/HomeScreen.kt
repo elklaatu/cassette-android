@@ -4,11 +4,11 @@ import cassette.shared.presentation.generated.resources.Res
 import cassette.shared.presentation.generated.resources.home_albums_title
 import cassette.shared.presentation.generated.resources.home_artists_description
 import cassette.shared.presentation.generated.resources.home_artists_title
-import cassette.shared.presentation.generated.resources.home_downloads_description
-import cassette.shared.presentation.generated.resources.home_downloads_title
 import cassette.shared.presentation.generated.resources.home_playlists_title
 import cassette.shared.presentation.generated.resources.home_queue_description
 import cassette.shared.presentation.generated.resources.home_queue_title
+import cassette.shared.presentation.generated.resources.home_search_description
+import cassette.shared.presentation.generated.resources.home_search_title
 import cassette.shared.presentation.generated.resources.home_show_all
 import cassette.shared.presentation.generated.resources.home_starred_description
 import cassette.shared.presentation.generated.resources.home_starred_title
@@ -29,9 +29,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -91,6 +91,16 @@ internal fun HomeScreen(
                     text = stringResource(Res.string.home_subtitle),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                HomeSectionCard(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    title = stringResource(Res.string.home_search_title),
+                    description = stringResource(Res.string.home_search_description),
+                    icon = Icons.Default.Search,
+                    onClick = { onEvent(HomeEvent.OnSearchClicked) },
                 )
             }
 
@@ -170,15 +180,6 @@ internal fun HomeScreen(
                     description = stringResource(Res.string.home_starred_description),
                     icon = Icons.Default.Star,
                     onClick = { onEvent(HomeEvent.OnStarredClicked) },
-                )
-            }
-
-            item {
-                HomeSectionCard(
-                    title = stringResource(Res.string.home_downloads_title),
-                    description = stringResource(Res.string.home_downloads_description),
-                    icon = Icons.Default.Download,
-                    onClick = { onEvent(HomeEvent.OnDownloadsClicked) },
                 )
             }
 

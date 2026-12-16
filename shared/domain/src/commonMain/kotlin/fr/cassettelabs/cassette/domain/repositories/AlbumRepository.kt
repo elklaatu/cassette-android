@@ -36,6 +36,10 @@ interface AlbumRepository {
 
     suspend fun refreshAlbums()
 
+    fun getAllArtists(): Flow<List<Artist>>
+
+    suspend fun refreshArtists()
+
     suspend fun getArtist(artistId: String): Artist?
 
     suspend fun refreshArtist(artistId: String): Artist
