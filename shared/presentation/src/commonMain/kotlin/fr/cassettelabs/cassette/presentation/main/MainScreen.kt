@@ -94,10 +94,16 @@ import fr.cassettelabs.cassette.presentation.settings.appearance.AppearanceSetti
 import fr.cassettelabs.cassette.presentation.settings.dj.DjSettingsEvent
 import fr.cassettelabs.cassette.presentation.settings.dj.DjSettingsScreen
 import fr.cassettelabs.cassette.presentation.settings.dj.DjSettingsViewModel
+import fr.cassettelabs.cassette.presentation.settings.lastfm.LastFmSettingsEvent
+import fr.cassettelabs.cassette.presentation.settings.lastfm.LastFmSettingsScreen
+import fr.cassettelabs.cassette.presentation.settings.lastfm.LastFmSettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsEvent
 import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsScreen
 import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.logs.SettingsLogsEvent
+import fr.cassettelabs.cassette.presentation.stats.StatsEvent
+import fr.cassettelabs.cassette.presentation.stats.StatsScreen
+import fr.cassettelabs.cassette.presentation.stats.StatsViewModel
 import fr.cassettelabs.cassette.presentation.settings.logs.SettingsLogsScreen
 import fr.cassettelabs.cassette.presentation.settings.logs.SettingsLogsViewModel
 import fr.cassettelabs.cassette.presentation.settings.serverConfiguration.SettingsServerConfigurationScreen
@@ -155,7 +161,10 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
             currentDestination?.hasRoute<Screens.PlaylistCreate>() != true &&
             currentDestination?.hasRoute<Screens.ArtistList>() != true &&
             currentDestination?.hasRoute<Screens.TrackList>() != true &&
-            currentDestination?.hasRoute<Screens.Search>() != true
+            currentDestination?.hasRoute<Screens.Search>() != true &&
+            currentDestination?.hasRoute<Screens.Stats>() != true &&
+            currentDestination?.hasRoute<Screens.SettingsLastFm>() != true &&
+            currentDestination?.hasRoute<Screens.SettingsDj>() != true
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -295,6 +304,11 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                                         }
                                     }
 
+                                    HomeEvent.OnStatsClicked -> {
+                                        navController.navigate(Screens.Stats) {
+                                            launchSingleTop = true
+                                        }
+                                    }
                                     HomeEvent.OnQueueClicked -> {
                                         navController.navigate(Screens.PlaybackQueue) {
                                             launchSingleTop = true
@@ -592,6 +606,45 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                             onEvent = { event ->
                                 when (event) {
                                     DjSettingsEvent.OnBackClicked -> navController.navigateUp()
+                                    else -> Unit
+                                }
+                                viewModel.onEvent(event)
+                            },
+                        )
+                    }
+
+                    composable<Screens.SettingsLastFm> {
+                        val viewModel: LastFmSettingsViewModel = koinViewModel()
+                        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+                        LastFmSettingsScreen(
+                            contentPadding = subScreenContentPadding,
+                            uiState = uiState,
+                            onEvent = { event ->
+                                when (event) {
+                                    LastFmSettingsEvent.OnBackClicked -> navController.navigateUp()
+                                    else -> Unit
+                                }
+                                viewModel.onEvent(event)
+                            },
+                        )
+                    }
+
+                    composable<Screens.Stats> {
+                        val viewModel: StatsViewModel = koinViewModel()
+                        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+                        StatsScreen(
+                            contentPadding = subScreenContentPadding,
+                            uiState = uiState,
+                            onEvent = { event ->
+                                when (event) {
+                                    StatsEvent.OnBackClicked -> navController.navigateUp()
+                                    StatsEvent.OnConfigureClicked -> {
+                                        navController.navigate(Screens.SettingsLastFm) {
+                                            launchSingleTop = true
+                                        }
+                                    }
                                     else -> Unit
                                 }
                                 viewModel.onEvent(event)

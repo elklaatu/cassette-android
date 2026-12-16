@@ -33,6 +33,8 @@ internal sealed interface HomeEvent : Event {
 
     data object OnQueueClicked : HomeEvent
 
+    data object OnStatsClicked : HomeEvent
+
     data object OnDjClicked : HomeEvent
 
     data object OnDjDialogDismissed : HomeEvent

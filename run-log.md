@@ -4,6 +4,33 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 ---
 
+## 2026-12-16 — Last.fm stats + Wrapped
+
+**Context**
+
+- Product gap: read listening charts from Last.fm (ongoing + 12-month Wrapped). Credentials already lived in DJ settings.
+
+**Shipped**
+
+- Reused encrypted Last.fm username/API key in `DjSettings` (no second Room table)
+- Extended `LastFmClient` for `user.getInfo` / top artists·tracks·albums / recent tracks with periods
+- `LastFmRepository` + connect/disconnect/stats/wrapped use cases
+- Settings → Last.fm connect/disconnect screen
+- Home → Stats screen (period chips, charts, recent listens, “Your year” Wrapped block)
+
+**Verification**
+
+- `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm` — OK
+- `./gradlew :shared:domain:jvmTest --tests 'fr.cassettelabs.cassette.domain.models.*'` — OK
+
+**Deferred**
+
+- Animated multi-page Wrapped share cards
+- Matching Last.fm rows into the Subsonic library for playback
+- Last.fm OAuth (API key + username only)
+
+---
+
 ## 2026-12-16 — D1a MediaResolver spike (offline prep)
 
 **Context**

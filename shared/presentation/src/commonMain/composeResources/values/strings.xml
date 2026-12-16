@@ -72,6 +72,8 @@
     <string name="home_dj_dialog_dismiss">Cancel</string>
     <string name="home_dj_active">DJ is running</string>
     <string name="home_dj_stop">Stop DJ</string>
+    <string name="home_stats_title">Stats</string>
+    <string name="home_stats_description">Charts and Wrapped from your Last.fm listens.</string>
 
     <!-- Main -->
     <string name="main_open_now_playing">Open now playing</string>
@@ -185,6 +187,35 @@
     <string name="settings_configuration_title">Configuration</string>
     <string name="settings_dj_title">LLM DJ</string>
     <string name="settings_dj_subtitle">BYO LLM API key and optional Last.fm taste</string>
+    <string name="settings_lastfm_title">Last.fm</string>
+    <string name="settings_lastfm_subtitle">Connect your account for listening stats</string>
+    <string name="lastfm_settings_title">Last.fm</string>
+    <string name="lastfm_settings_helper">Enter your Last.fm username and an API key from https://www.last.fm/api/account/create. Credentials stay on this device and are shared with LLM DJ taste.</string>
+    <string name="lastfm_settings_username_label">Username</string>
+    <string name="lastfm_settings_api_key_label">API key</string>
+    <string name="lastfm_settings_api_key_hint">Saved — enter a new key to replace</string>
+    <string name="lastfm_settings_connect">Connect</string>
+    <string name="lastfm_settings_disconnect">Disconnect</string>
+
+    <!-- Stats -->
+    <string name="stats_title">Stats</string>
+    <string name="stats_empty_title">Connect Last.fm</string>
+    <string name="stats_empty_description">Link your Last.fm account in Settings to see charts and your year summary.</string>
+    <string name="stats_configure">Open Last.fm settings</string>
+    <string name="stats_scrobbles">%1$d scrobbles</string>
+    <string name="stats_plays">%1$d plays</string>
+    <string name="stats_period_7day">7 days</string>
+    <string name="stats_period_1month">1 month</string>
+    <string name="stats_period_3month">3 months</string>
+    <string name="stats_period_12month">12 months</string>
+    <string name="stats_period_overall">Overall</string>
+    <string name="stats_top_artists">Top artists</string>
+    <string name="stats_top_tracks">Top tracks</string>
+    <string name="stats_top_albums">Top albums</string>
+    <string name="stats_recent_title">Recent listens</string>
+    <string name="stats_wrapped_title">Your year</string>
+    <string name="stats_wrapped_subtitle">Highlights from the last 12 months</string>
+
     <string name="dj_settings_title">LLM DJ</string>
     <string name="dj_settings_llm_section_title">OpenAI-compatible LLM</string>
     <string name="dj_settings_llm_base_url_label">Base URL</string>
