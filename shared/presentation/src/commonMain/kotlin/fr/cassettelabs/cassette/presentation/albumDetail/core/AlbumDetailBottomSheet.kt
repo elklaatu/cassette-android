@@ -1,5 +1,6 @@
 package fr.cassettelabs.cassette.presentation.albumDetail.core
 
+import cassette.shared.presentation.generated.resources.album_detail_add_to_queue
 import cassette.shared.presentation.generated.resources.album_detail_dislike
 import cassette.shared.presentation.generated.resources.album_detail_like
 import cassette.shared.presentation.generated.resources.album_detail_unknown_artist
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +50,7 @@ internal fun AlbumDetailBottomSheet(
     isLiked: Boolean,
     onDismissRequest: () -> Unit,
     onLikeClick: () -> Unit,
+    onAddToQueueClick: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -134,6 +137,16 @@ internal fun AlbumDetailBottomSheet(
                 onClick = {
                     onDismissRequest()
                     onLikeClick()
+                },
+            )
+
+            BottomSheetItem(
+                title = stringResource(Res.string.album_detail_add_to_queue),
+                icon = Icons.AutoMirrored.Rounded.QueueMusic,
+                color = MaterialTheme.colorScheme.onSurface,
+                onClick = {
+                    onDismissRequest()
+                    onAddToQueueClick()
                 },
             )
         }

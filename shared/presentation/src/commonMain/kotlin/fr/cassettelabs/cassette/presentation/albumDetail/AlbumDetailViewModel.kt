@@ -12,6 +12,7 @@ import fr.cassettelabs.cassette.domain.usecases.albumDetail.GetAlbumUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetCurrentTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumDetail.RefreshAlbumTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.albumDetail.RefreshAlbumUseCase
+import fr.cassettelabs.cassette.domain.usecases.playback.EnqueueUpcomingTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackStateUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.PlayTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.SetAlbumStarredUseCase
@@ -31,6 +32,7 @@ internal class AlbumDetailViewModel(
     private val getCurrentTrackUseCase: GetCurrentTrackUseCase,
     private val getPlaybackStateUseCase: GetPlaybackStateUseCase,
     private val playTrackUseCase: PlayTrackUseCase,
+    private val enqueueUpcomingTracksUseCase: EnqueueUpcomingTracksUseCase,
     private val setTrackStarredUseCase: SetTrackStarredUseCase,
     private val setAlbumStarredUseCase: SetAlbumStarredUseCase,
     logger: Logger,
@@ -61,22 +63,16 @@ internal class AlbumDetailViewModel(
             is AlbumDetailEvent.OnTrackClicked -> playTrack(event.trackId)
             is AlbumDetailEvent.OnTrackMoreClicked -> Unit
             is AlbumDetailEvent.OnLikeTrack -> toggleTrackStarred(event.trackId)
+            is AlbumDetailEvent.OnAddToQueue -> enqueueTrack(event.trackId)
             AlbumDetailEvent.OnMenuClicked -> Unit
             AlbumDetailEvent.OnLikeAlbum -> toggleAlbumStarred()
+            AlbumDetailEvent.OnAddAlbumToQueue -> enqueueAlbumTracks()
         }
     }
 
     private fun playTrack(trackId: String) {
         val album = uiState.value.album ?: return
-        val contextTracks =
-            uiState.value.tracks.map { track ->
-                track.copy(
-                    albumId = album.id,
-                    albumName = album.name,
-                    coverArt = album.coverArt ?: album.id,
-                    coverArtFilePath = album.coverArtFilePath,
-                )
-            }
+        val contextTracks = albumContextTracks(album)
         contextTracks
             .firstOrNull { it.id == trackId }
             ?.let { currentTrack ->
@@ -89,6 +85,41 @@ internal class AlbumDetailViewModel(
                 }
             }
     }
+
+    private fun enqueueTrack(trackId: String) {
+        val album = uiState.value.album ?: return
+        val track = albumContextTracks(album).firstOrNull { it.id == trackId } ?: return
+        viewModelScope.launch {
+            try {
+                enqueueUpcomingTracksUseCase(listOf(track))
+            } catch (exception: Exception) {
+                logger.w("Unable to add track $trackId to queue" + ": " + exception.message)
+            }
+        }
+    }
+
+    private fun enqueueAlbumTracks() {
+        val album = uiState.value.album ?: return
+        val tracks = albumContextTracks(album)
+        if (tracks.isEmpty()) return
+        viewModelScope.launch {
+            try {
+                enqueueUpcomingTracksUseCase(tracks)
+            } catch (exception: Exception) {
+                logger.w("Unable to add album $albumId tracks to queue" + ": " + exception.message)
+            }
+        }
+    }
+
+    private fun albumContextTracks(album: Album) =
+        uiState.value.tracks.map { track ->
+            track.copy(
+                albumId = album.id,
+                albumName = album.name,
+                coverArt = album.coverArt ?: album.id,
+                coverArtFilePath = album.coverArtFilePath,
+            )
+        }
 
     private fun loadAlbum() {
         viewModelScope.launch {

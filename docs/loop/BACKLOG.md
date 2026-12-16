@@ -128,7 +128,7 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 
 Ready queue reordered for user-facing library/playback navigation first. Domain deps for P2b / I1b / P3 enqueue already landed. Parallel agent tracks may claim these on separate branches; keep ≤1 `doing` per branch.
 
-Priority: **P2b → P3 → I1b → D1a**.
+Priority: **P2b → I1b → D1a** (P3 done).
 
 ### P2b — Add-to-playlist picker UI
 - Pillar: library
@@ -141,12 +141,12 @@ Priority: **P2b → P3 → I1b → D1a**.
 
 ### P3 — Add to queue (append)
 - Pillar: playback
-- Status: ready
+- Status: done
 - Goal: Append a track (or album tracks) to the upcoming playback queue without replacing context, and restore the menu action.
 - Touches: `albumDetail/` (and playlist detail if applicable), strings; wire existing enqueue API — avoid inventing a second queue
 - Accept: `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm`; Add to queue appears again and appends to `userQueue` (or documented equivalent).
 - Skill: jetpack-compose-ui
-- Notes: `EnqueueUpcomingTracksUseCase` + `PlaybackRepository.enqueueUpcoming` already exist (DJ path). Ticket is mostly restore UI + ViewModel wiring. Overlaps `albumDetail` sheets with P2b — coordinate merge order (land P2b first if both touch the same sheet).
+- Notes: Wired existing `EnqueueUpcomingTracksUseCase` / `enqueueUpcoming` → `userQueue`. Restored track + album menu rows; left add-to-playlist for P2b.
 
 ### I1b — Import playlist file picker UI
 - Pillar: library

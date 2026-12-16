@@ -40,7 +40,7 @@ Product north star: [CassetteLab/cassette](https://github.com/CassetteLab/casset
 |------|--------|--------|
 | Onboarding cache step | Stub screen, not in nav | `onBoarding/onBoardingCache/` |
 | Add to playlist (detail menus) | API ready, UI pending (P2b) | `AddTracksToPlaylistUseCase` / `updatePlaylist.view`; menus still hidden |
-| Add to queue (detail menus) | Hidden until P3 | Strings kept; `userQueue` exists in playback |
+| Add to queue (detail menus) | Shipped | Album/playlist track sheets + album menu → `EnqueueUpcomingTracksUseCase` / `userQueue` |
 | Offline downloads | Not in UI | Removed from Home until the downloads epic ships (`D1*`) |
 
 ## Persistence (Room v7)
@@ -69,7 +69,7 @@ python scripts/check.py
 
 ## Open product gaps (vs iOS Cassette)
 
-Real offline downloads, ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Continuous LLM DJ radio shipped (Settings → DJ); chat/tool DJ later. Add-to-playlist / add-to-queue menus and M3U file-picker UI still pending (ready order: P2b → P3 → I1b; then D1a). Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
+Real offline downloads, ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Continuous LLM DJ radio shipped (Settings → DJ); chat/tool DJ later. Add-to-playlist picker and M3U file-picker UI still pending (P2b, I1b); then D1a. Add-to-queue menus shipped (P3). Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
 
 ## Agent loop
 
