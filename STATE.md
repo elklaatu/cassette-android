@@ -53,7 +53,7 @@ Entities under `shared/data/.../local/entities/`: server config + custom headers
 - Queue + session persisted locally
 - Subsonic `scrobble.view`: now-playing on track start; submission after half track or 4 minutes (min 30s). Failures are swallowed so playback continues. Navidrome forwards to Last.fm when the user account is linked.
 - No dedicated foreground `Service` in the AndroidManifest yet
-- No `MediaResolver` (downloaded → cache → stream) yet — planned when downloads land
+- `MediaResolver` (download → cache → stream) wired into playback; download/cache stores are noop until D1b
 
 ## Verification (today)
 
@@ -71,7 +71,7 @@ python3 scripts/check.py
 
 ## Open product gaps (vs iOS Cassette)
 
-Real offline downloads, ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Continuous LLM DJ radio shipped (Settings → DJ); chat/tool DJ later. Next ready ticket: D1a MediaResolver spike. Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
+Real offline downloads (D1b store + D1c UI), ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Continuous LLM DJ radio shipped (Settings → DJ); chat/tool DJ later. Next ready ticket: D1b download service. Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
 
 ## Agent loop
 

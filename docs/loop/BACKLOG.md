@@ -136,7 +136,7 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 
 Ready queue was reordered for user-facing library/playback navigation first. P2b, P3, and I1b shipped together on `cursor/nav-features-combined-7855` (supersedes #6/#7/#8).
 
-Priority: **D1a** next.
+Priority: **D1b** next (D1a done).
 
 ### P2b — Add-to-playlist picker UI
 - Pillar: library
@@ -167,11 +167,28 @@ Priority: **D1a** next.
 
 ### D1a — MediaResolver spike (offline prep)
 - Pillar: parity
-- Status: ready
+- Status: done
 - Goal: Spike downloaded → cache → stream resolution against current Media3 playback and propose D1b/D1c tickets (no full offline UI).
 - Touches: `shared/data` playback / player engine notes, `run-log.md`, BACKLOG follow-ups
 - Accept: Written spike in run-log with recommended MediaResolver interface and D1b/D1c tickets after a compiling probe or explicit blocker.
-- Notes: Next ready ticket after nav-action bundle; no Home Downloads surface until this epic progresses.
+- Notes: Shipped `MediaResolver` + `DefaultMediaResolver` (download → cache → stream); wired into `PlaybackRepositoryImpl`; noop stores until D1b. Follow-ups: D1b, D1c.
+
+### D1b — Download service + DownloadedTrackStore
+- Pillar: parity
+- Status: ready
+- Goal: Persist completed Subsonic `download.view` files and register them with `DownloadedTrackStore` so MediaResolver plays local paths offline.
+- Touches: new download store/DAO under `shared/data`, `download.view` remote helper, DI swap for `NoopDownloadedTrackStore`, optional JVM tests with temp files
+- Accept: `./gradlew :shared:data:compileKotlinJvm :shared:data:jvmTest`; given a downloaded track id, `MediaResolver` returns `ResolvedMedia.Local` with origin `Downloaded` without network.
+- Notes: Keep stream fallback when file missing/corrupt. No Downloads Home UI yet (D1c). Prefer fixture/offline verification (SR1).
+
+### D1c — Downloads screen + Home entry
+- Pillar: parity
+- Status: ready
+- Goal: Ship a minimal Downloads library surface (list managed downloads + remove) and restore Home entry once D1b works.
+- Touches: `presentation/` downloads screen, `HomeScreen` / `MainScreen` / `Screens`, strings; read from D1b store
+- Accept: `./gradlew :shared:presentation:compileKotlinJvm`; Home → Downloads lists downloaded tracks (or empty/error), not a dead placeholder.
+- Skill: jetpack-compose-ui
+- Notes: Blocked on D1b for real data; can stub empty list only if Notes say so — prefer after D1b.
 
 ## Found while working
 
@@ -179,5 +196,5 @@ Priority: **D1a** next.
 - iOS Cassette / SwiftSonic remain the API and UX north star; do not paste Swift — port contracts and IA.
 - Sister engineering patterns live under `C:\Users\acer\Documents\GitHub\` (Atlas loop, boardwise STATE, crypto-state hygiene).
 - **S1/S2:** OpenSubsonic `search3.view` is enough for v1 search (artists + albums + songs) via `SearchResponseDto` / `SearchLibraryUseCase`. No separate `search2` / local FTS needed for first UI. Optional later: offset/pagination params, server-side musicFolderId.
-- Offline epic continues after D1a (`D1b` download service, `D1c` Downloads screen + Home entry).
+- **D1a MediaResolver:** Priority is download → stream-cache → `stream.view`. `PlayerEngine.setMediaItem` already accepts a URI string; local files should use absolute/`file://` paths (validate on Android Media3 in D1b). Stream-cache store stays noop until a dedicated cache ticket if needed.
 - **LLM DJ:** Continuous radio + BYO LLM/Last.fm settings shipped (`DjSessionEngine`, Settings → DJ). Still later: chat that calls tools (search, create/update playlist, optional key/mood analysis); keep analysis server-side or user-keyed LLM to preserve no-Cassette-account privacy.
