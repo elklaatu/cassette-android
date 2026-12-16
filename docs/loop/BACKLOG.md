@@ -1,0 +1,158 @@
+# Backlog
+
+Ordered work queue for the agent development loop. One tick works the first `ready` ticket from the top. Ticket rules: [.cursor/rules/backlog.mdc](../../.cursor/rules/backlog.mdc). Procedure: [.cursor/skills/cassette-loop/SKILL.md](../../.cursor/skills/cassette-loop/SKILL.md).
+
+## Ticket format
+
+```
+### <ID> — <title>
+- Pillar: hygiene | library | playback | server | parity | docs
+- Status: ready | doing | done | blocked
+- Goal: one line.
+- Touches: files or folders.
+- Accept: a command that passes, or a fact a reader can check.
+- Skill: optional skill to read first.
+- Notes: optional. Blocked tickets say what they wait on.
+```
+
+## Queue
+
+### SC1 — Subsonic scrobble on play
+- Pillar: playback
+- Status: done
+- Goal: Call Subsonic `scrobble.view` so Navidrome can forward listens to Last.fm (server already has credentials).
+- Touches: `TrackRemoteDataSourceImpl`, `ScrobbleRules`, `PlaybackRepositoryImpl`; `STATE.md` / run-log
+- Accept: `./gradlew :shared:data:compileKotlinJvm`; playing a track issues now-playing (`submission=false`) and a submission (`submission=true`) once the listen threshold is met; failures must not break playback.
+- Notes: No in-app Last.fm secrets — Navidrome owns those. User must still link Last.fm in the Navidrome account UI.
+
+### H0 — Agent loop scaffold
+- Pillar: hygiene
+- Status: done
+- Goal: Add STATE, run-log, cursor rules/skills, and a seeded backlog so agents can run one-ticket ticks locally.
+- Touches: `STATE.md`, `run-log.md`, `.cursor/rules/`, `.cursor/skills/cassette-loop/`, `docs/loop/BACKLOG.md`, `AGENTS.md`
+- Accept: Those files exist; `AGENTS.md` links to STATE and the loop; no feature/Kotlin behaviour change required.
+- Notes: Local git only for this ticket (no push).
+
+### L1 — Artists list (replace placeholder)
+- Pillar: library
+- Status: done
+- Goal: Replace `Screens.ArtistList` placeholder with a real browsable artist list backed by existing domain/data.
+- Touches: `presentation/libraryPlaceholder/` (or replace callers), new `presentation/artistList/`, `MainScreen.kt`, domain/data artist list APIs if missing, strings
+- Accept: `./gradlew :androidApp:assembleDebug` succeeds; navigating Home → Artists shows server artists (or a real empty/error state), not the placeholder copy.
+- Skill: jetpack-compose-ui
+
+### L2 — Tracks list (replace placeholder)
+- Pillar: library
+- Status: done
+- Goal: Replace `Screens.TrackList` placeholder with a browsable all-tracks list (may reuse `GetAllTracksUseCase` / playlist-create track loading).
+- Touches: `MainScreen.kt`, new `presentation/trackList/` (or equivalent), strings, existing track repository/use cases
+- Accept: `./gradlew :androidApp:assembleDebug` succeeds; Home → Tracks is not the placeholder screen.
+- Skill: jetpack-compose-ui
+
+### L3 — Wire Settings Local storage or remove the dead row
+- Pillar: hygiene
+- Status: done
+- Goal: Either implement a Local storage settings screen or remove/hide the row until it exists (`SettingsDestinations.LocalStorage` currently has `destination = null`).
+- Touches: `presentation/settings/`, `SettingsDestinations.kt`, strings; optional cache clear use cases
+- Accept: Tapping Local storage either opens a working screen or the row is gone; no no-op list item.
+- Skill: jetpack-compose-ui
+
+### P1 — Add-to-playlist actions (stop stubbing)
+- Pillar: library
+- Status: done
+- Goal: Make album/track “add to playlist” do something real, or hide the actions until ready (today ViewModels use `Unit` and some menu rows are commented out).
+- Touches: `albumDetail/`, `playlistDetail/`, playlist repository/use cases, strings
+- Accept: No dead `OnAddToPlaylist -> Unit` handlers on shipped menus; either flow works end-to-end or UI does not offer it.
+- Skill: jetpack-compose-ui
+- Notes: Hid unfinished add-to-playlist / add-to-queue menu actions and removed dead events. Real add-to-existing-playlist (`updatePlaylist` + picker) is a follow-up.
+
+### L4 — Downloads surface decision
+- Pillar: parity
+- Status: done
+- Goal: Decide and document whether Downloads stays a placeholder, is removed from Home until offline exists, or gets a minimal “coming soon” that matches product copy — then implement that decision.
+- Touches: `STATE.md`, `HomeScreen.kt` / `MainScreen.kt` / `LibraryPlaceholderScreen`, README roadmap alignment
+- Accept: STATE and UI agree; user is not promised offline listening on a dead-end placeholder without clear copy.
+- Notes: Decision — remove Downloads from Home/nav until offline exists. Full offline epic later (`D1a`, `D1b`, …).
+
+### S1 — Search (parity spike)
+- Pillar: parity
+- Status: done
+- Goal: Spike Subsonic/OpenSubsonic search against existing Ktor layer and propose the smallest Android search UI ticket(s).
+- Touches: `shared/data` remote layer, short note in `docs/` or BACKLOG “Found while working”, no large UI required in this ticket
+- Accept: Written spike result in run-log (endpoints, DTOs needed, suggested L/S follow-up tickets) after a compiling probe or explicit blocker.
+- Notes: Compiling probe shipped `SearchLibraryUseCase` + `search3` remote; UI deferred to S2.
+
+### S2 — Search UI (Home entry)
+- Pillar: parity
+- Status: done
+- Goal: Ship a minimal search screen (query field + artists/albums/songs sections) wired to `SearchLibraryUseCase`, reachable from Home or the main shell.
+- Touches: `presentation/search/` (new), `MainScreen.kt` / `HomeScreen.kt`, strings, presentation DI
+- Accept: `./gradlew :shared:presentation:compileKotlinJvm` (or assembleDebug when SDK available); typing a query shows sections from `search3` (or empty/error); no placeholder-only route.
+- Skill: jetpack-compose-ui
+- Notes: Live network call only (no Room index). Debounce in ViewModel. Navigate artist → artist detail, album → album detail, song → play.
+
+### H1 — Repo hygiene + check script
+- Pillar: hygiene
+- Status: done
+- Goal: Add a lightweight hygiene check (root allowlist, loop files present, at most one `doing` ticket) and document how to run it.
+- Touches: `scripts/`, optional `Makefile`, `AGENTS.md`, `STATE.md`
+- Accept: Running the documented check command fails if `docs/loop/BACKLOG.md` is missing or has two `doing` tickets; passes on a clean tree.
+- Notes: Tier 2 from the steal list; no CI required yet. Documented as `python scripts/check.py`.
+
+### P2a — Add tracks to playlist (domain/data)
+- Pillar: library
+- Status: done
+- Goal: Expose Subsonic `updatePlaylist` so tracks can be appended to an existing playlist from domain/data (no UI yet).
+- Touches: `PlaylistRemoteDataSourceImpl`, `PlaylistRepository` (+ impl), new use case under `domain/usecases/`, `DomainModule`
+- Accept: `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm` (+ relevant `jvmTest`); `AddTracksToPlaylistUseCase` (or equivalent) compiles and calls remote `updatePlaylist.view` with `songIdToAdd`.
+- Notes: Split from P1 follow-up. UI picker is P2b.
+
+### I1a — Import M3U playlist (domain)
+- Pillar: library
+- Status: done
+- Goal: Parse an M3U/M3U8 playlist (iTunes-exportable), match songs to the Subsonic library via search, and create the playlist on the server.
+- Touches: new domain parser + `ImportM3uPlaylistUseCase` (or equivalent), `DomainModule`; optional small JVM tests
+- Accept: `./gradlew :shared:domain:compileKotlinJvm` (+ `jvmTest` if added); given M3U text + name, use case returns created playlist and match stats (matched / unmatched counts).
+- Notes: First step toward “bring iTunes playlists over”; UI file picker is I1b. LLM DJ / key-mood tools stay later.
+
+### I1b — Import playlist file picker UI
+- Pillar: library
+- Status: ready
+- Goal: From Playlists, pick an `.m3u` / `.m3u8` file and run I1a, showing match summary or error.
+- Touches: `playlistList/` (or new import screen), Android file picker wiring, strings, presentation DI
+- Accept: `./gradlew :shared:presentation:compileKotlinJvm` (or assembleDebug); user can import an M3U and see a new server playlist (or a clear failure).
+- Skill: jetpack-compose-ui
+- Notes: Uses `ImportM3uPlaylistUseCase` from I1a. Prefer SAF on Android.
+
+### P2b — Add-to-playlist picker UI
+- Pillar: library
+- Status: ready
+- Goal: Restore album/track “Add to playlist” with a playlist picker that uses P2a, then hide nothing that is unfinished.
+- Touches: `albumDetail/`, optional shared picker under `presentation/`, `MainScreen.kt` if needed, strings
+- Accept: `./gradlew :shared:presentation:compileKotlinJvm`; album/track menu offers Add to playlist and selecting a playlist invokes the use case (or shows a real error).
+- Skill: jetpack-compose-ui
+- Notes: Uses `AddTracksToPlaylistUseCase` from P2a.
+
+### P3 — Add to queue (append)
+- Pillar: playback
+- Status: ready
+- Goal: Append a track (or album tracks) to the upcoming playback queue without replacing context, and restore the menu action.
+- Touches: `PlaybackRepository` (+ impl / `QueueState`), new use case, `albumDetail/` (and playlist detail if applicable), strings
+- Accept: `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm`; Add to queue appears again and appends to `userQueue` (or documented equivalent).
+- Skill: jetpack-compose-ui
+- Notes: Playback already has a `userQueue` concept; expose append rather than inventing a second queue.
+
+### D1a — MediaResolver spike (offline prep)
+- Pillar: parity
+- Status: ready
+- Goal: Spike downloaded → cache → stream resolution against current Media3 playback and propose D1b/D1c tickets (no full offline UI).
+- Touches: `shared/data` playback / player engine notes, `run-log.md`, BACKLOG follow-ups
+- Accept: Written spike in run-log with recommended MediaResolver interface and D1b/D1c tickets after a compiling probe or explicit blocker.
+
+## Found while working
+
+- iOS Cassette / SwiftSonic remain the API and UX north star; do not paste Swift — port contracts and IA.
+- Sister engineering patterns live under `C:\Users\acer\Documents\GitHub\` (Atlas loop, boardwise STATE, crypto-state hygiene).
+- **S1 spike:** OpenSubsonic `search3.view` is enough for v1 search (artists + albums + songs). DTOs already existed (`SearchResult3Dto`). No separate `search2` / local FTS needed for first UI. Optional later: offset/pagination params, server-side musicFolderId.
+- Offline epic continues after D1a (`D1b` download service, `D1c` Downloads screen + Home entry).
+- **LLM DJ (later):** chat that calls tools (search, create/update playlist, optional key/mood analysis). Depends on playlist import + create APIs; keep analysis server-side or user-keyed LLM to preserve no-Cassette-account privacy. Not started.
