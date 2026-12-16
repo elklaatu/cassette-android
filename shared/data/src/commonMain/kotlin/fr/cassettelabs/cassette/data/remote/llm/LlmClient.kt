@@ -117,7 +117,27 @@ internal class LlmClient(
             completion.choices.firstOrNull()?.message?.content
                 ?: throw IllegalStateException("LLM returned no content")
 
-        val cleaned = content.trim().removeSurrounding("```json").removeSurrounding("```").trim()
-        return json.decodeFromString<LlmDjPickResponse>(cleaned)
+        return json.decodeFromString<LlmDjPickResponse>(stripMarkdownJsonFence(content))
+    }
+
+    internal companion object {
+        /**
+         * Models often wrap JSON in ```json ... ``` fences.
+         * [String.removeSurrounding] only strips when *both* ends match the same token,
+         * so ```json / ``` pairs left a leading `json` prefix and broke decode.
+         */
+        fun stripMarkdownJsonFence(content: String): String {
+            var text = content.trim()
+            if (!text.startsWith("```")) return text
+            text = text.removePrefix("```")
+            if (text.startsWith("json", ignoreCase = true)) {
+                text = text.drop(4)
+            }
+            text = text.trimStart('\r', '\n', ' ', '\t')
+            if (text.endsWith("```")) {
+                text = text.removeSuffix("```")
+            }
+            return text.trim()
+        }
     }
 }
