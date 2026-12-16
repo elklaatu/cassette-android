@@ -1,0 +1,242 @@
+# Cassette Android — run log
+
+Append-only session notes. Snapshot of “what exists now” lives in [STATE.md](STATE.md).
+
+---
+
+## 2026-12-16 — SC1 Subsonic scrobble on play
+
+**Context**
+
+- Cassette was streaming without calling `scrobble.view`, so Navidrome/Last.fm never saw listens.
+- Navidrome already has Last.fm API keys + user session; client only needs Subsonic scrobble.
+
+**Shipped**
+
+- `TrackRemoteDataSourceImpl.scrobble` → `scrobble.view`
+- `ScrobbleRules` (half duration or 4 min, min 30s)
+- `PlaybackRepositoryImpl`: now-playing on track start; submission once threshold met; errors do not break playback
+- Midday Cassette listens backfilled separately via `scripts/backfill_scrobbles.py` (not part of app)
+
+**Verification**
+
+- `./gradlew :shared:data:compileKotlinJvm` (JAVA_HOME = local Zulu 21) — BUILD SUCCESSFUL
+
+**Deferred**
+
+- In-app ListenBrainz (direct)
+- Settings toggle to disable scrobbling
+- Device confirmation against live Last.fm
+
+## 2026-12-16 — I1a import M3U playlists (domain)
+
+**Context**
+
+- User wants iTunes playlists in Cassette, then later an LLM DJ with key/mood tools.
+- Start with M3U import (iTunes can export playlists as M3U).
+
+**Shipped**
+
+- `M3uPlaylistParser` (`#EXTINF` artist/title + bare paths)
+- `ImportM3uPlaylistUseCase` — search3 match → `createPlaylist` + match stats
+- Seeded I1b file-picker UI; noted LLM DJ under Found while working
+
+**Verification**
+
+- `./gradlew :shared:domain:compileKotlinJvm :shared:domain:jvmTest`
+- `python scripts/check.py`
+
+**Deferred**
+
+- I1b SAF picker UI
+- iTunes XML library export
+- LLM DJ / audio key-mood analysis
+
+## 2026-12-16 — P2a add tracks to playlist API
+
+**Shipped**
+
+- Seeded ready queue: P2b, P3, D1a
+- `updatePlaylist.view` via `PlaylistRemoteDataSourceImpl.addSongsToPlaylist`
+- `PlaylistRepository.addTracksToPlaylist` refreshes local playlist tracks + list
+- `AddTracksToPlaylistUseCase` (blank/empty guarded)
+
+**Verification**
+
+- `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm` + `jvmTest`
+- `python scripts/check.py`
+
+**Deferred**
+
+- P2b playlist picker UI + menu restore
+
+## 2026-12-16 — H1 repo hygiene check
+
+**Shipped**
+
+- `scripts/repo_hygiene.py` — root allowlist, loop files, ≤1 `doing`, env untracked
+- `scripts/check.py` — thin gate (hygiene only for now)
+- Documented in `RULES.md` / `AGENTS.md` and `STATE.md`
+
+**Verification**
+
+- `python scripts/check.py` passes on clean tree
+- Missing backlog / two `doing` statuses fail as required
+
+## 2026-12-16 — S2 Search UI
+
+**Shipped**
+
+- Home Search card → `Screens.Search`
+- Debounced `SearchLibraryUseCase` results in artists / albums / songs sections
+- Artist → detail, album → detail, song → play queue context
+- Reused `ArtistListItem`, `AlbumRow`, `PlaylistDetailTrackItem`
+
+**Verification**
+
+- `./gradlew :shared:presentation:compileKotlinJvm`
+- `:androidApp:assembleDebug` still blocked without Android SDK
+
+**Deferred**
+
+- Recent queries, pagination / offset, search-from-top-bar on other tabs
+
+## 2026-12-16 — S1 Search spike
+
+**Findings**
+
+- Endpoint: OpenSubsonic / Subsonic `GET …/rest/search3.view` with `query`, `artistCount`, `albumCount`, `songCount`, `f=json`.
+- Response already mapped: `SearchResult3Dto` → artists / albums / songs (`ArtistDto` / `AlbumDto` / `SongDto`).
+- Tracks list already used `search3` with `query=*` and song-only counts; no second client path needed.
+- v1 search does not need Room FTS, `search2`, or musicFolder filters.
+
+**Compiling probe**
+
+- `SearchResult` domain model
+- `SearchRemoteDataSourceImpl` + `SearchRepository` / `SearchRepositoryImpl`
+- `SearchLibraryUseCase` (empty query → empty result)
+- `TrackRemoteDataSourceImpl.getAllTracks` delegates to search remote
+
+**Suggested follow-ups**
+
+- **S2** — Search UI (Home/shell entry, debounced query, three sections, navigate/play). Seeded as `ready` in BACKLOG.
+- Later (optional): pagination / offset; musicFolderId; local cache of recent queries.
+
+**Verification**
+
+- `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm` + `jvmTest`
+- `:androidApp:assembleDebug` still blocked without Android SDK
+
+## 2026-12-16 — L4 hide Downloads until offline
+
+**Decision**
+
+- Do not show Downloads in Home while offline listening is unimplemented (avoid promising offline music via a dead-end placeholder).
+
+**Shipped**
+
+- Removed Downloads Home card, route, and `LibraryPlaceholder` package
+- README library bullets aligned (artists/tracks shipped; downloads roadmap-only)
+
+**Verification**
+
+- `./gradlew :shared:presentation:compileKotlinJvm`
+- Home no longer offers Downloads
+
+**Deferred**
+
+- Offline downloads epic `D1*`
+
+## 2026-12-16 — P1 hide unfinished add-to-playlist
+
+**Shipped**
+
+- Removed dead `OnAddToPlaylist` / `OnAddAlbumToPlaylist` events and `Unit` handlers
+- Removed unfinished add-to-playlist (and unused add-to-queue) actions from album/playlist detail sheets
+- Documented follow-up for real `updatePlaylist` + picker in BACKLOG “Found while working”
+
+**Verification**
+
+- `./gradlew :shared:presentation:compileKotlinJvm` (+ domain/data as needed)
+- No shipped menu offers add-to-playlist without a handler
+
+**Deferred**
+
+- End-to-end add-to-existing-playlist UX
+- Add-to-queue
+
+## 2026-12-16 — L3 local storage settings
+
+**Shipped**
+
+- Settings → Local storage opens a real screen
+- Clear library cache (DB library tables + cover art files); server credentials kept
+- `ClearLibraryCacheUseCase` + `LocalDataDao.clearLibraryCache()`
+
+**Verification**
+
+- `./gradlew :shared:domain|data|presentation:compileKotlinJvm` + domain/data `jvmTest` — pass
+- `:androidApp:assembleDebug` still blocked without Android SDK
+
+**Deferred**
+
+- Cache size reporting / selective clear (covers only vs full library)
+
+## 2026-12-16 — L2 tracks list
+
+**Shipped**
+
+- Subsonic `search3.view` song fetch + Room observe/refresh for tracks
+- Domain `ObserveAllTracksUseCase` / `RefreshTracksUseCase`
+- `TrackListScreen` with pull-to-refresh, cover art, tap-to-play queue context
+- Replaced `LibraryPlaceholderScreen` on `Screens.TrackList`
+
+**Verification**
+
+- `./gradlew :shared:domain|data|presentation:compileKotlinJvm` + domain/data `jvmTest` (see commit notes)
+- `:androidApp:assembleDebug` still blocked without Android SDK / `local.properties`
+
+**Deferred**
+
+- Pagination beyond first 500 songs; dedicated getSongs API if servers differ on `query=*`
+- Device confirmation against live Navidrome
+
+## 2026-12-16 — L1 artists list
+
+**Shipped**
+
+- Subsonic `getArtists.view` remote fetch + Room observe/refresh for artists
+- Domain use cases `GetAllArtistsUseCase` / `RefreshArtistsUseCase`
+- `ArtistListScreen` with pull-to-refresh, cover art, navigation to artist detail
+- Replaced `LibraryPlaceholderScreen` on `Screens.ArtistList` in `MainScreen`
+
+**Verification**
+
+- `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm` — pass
+- `./gradlew :shared:domain:jvmTest :shared:data:jvmTest` — pass
+- `:androidApp:assembleDebug` blocked: no Android SDK / `local.properties` on this machine
+
+**Deferred**
+
+- Device confirmation of Home → Artists against a live Navidrome server
+- Alphabet jump bar / large-library UX polish
+
+## 2026-12-16 — H0 agent loop scaffold
+
+**Shipped**
+
+- Added `STATE.md` (living product/engineering snapshot)
+- Added `run-log.md`
+- Added `.cursor/rules/` for state, loop, and backlog ticket format
+- Added `.cursor/skills/cassette-loop/SKILL.md`
+- Seeded `docs/loop/BACKLOG.md` from known placeholders and gaps
+- Pointed `AGENTS.md` at the loop files
+
+**Verification**
+
+- Files present; no Gradle/feature code changed
+- Local branch only (`chore/h0-agent-loop-scaffold`); not pushed
+
+**Deferred**
+
+- Tier 2: `scripts/repo_hygiene`, single check entrypoint, `SECURITY.md`, CI

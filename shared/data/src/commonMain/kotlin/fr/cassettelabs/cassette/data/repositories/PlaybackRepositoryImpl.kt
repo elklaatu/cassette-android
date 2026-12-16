@@ -11,11 +11,13 @@ import fr.cassettelabs.cassette.data.local.entities.PlaybackQueueSection
 import fr.cassettelabs.cassette.data.local.entities.PlaybackSessionEntity
 import fr.cassettelabs.cassette.data.remote.ktor.currentTimeMillis
 import fr.cassettelabs.cassette.data.remote.ktor.md5
+import fr.cassettelabs.cassette.data.remote.datasources.TrackRemoteDataSourceImpl
 import fr.cassettelabs.cassette.data.remote.player.PlayerEngine
 import fr.cassettelabs.cassette.data.remote.player.PlayerEngineListener
 import fr.cassettelabs.cassette.data.remote.player.PlayerState
 import fr.cassettelabs.cassette.data.remote.player.PlatformMediaSessionCallbacks
 import fr.cassettelabs.cassette.data.remote.player.PlatformMediaSessionController
+import fr.cassettelabs.cassette.data.remote.player.ScrobbleRules
 import fr.cassettelabs.cassette.domain.models.PlaybackContext
 import fr.cassettelabs.cassette.domain.models.PlaybackContextType
 import fr.cassettelabs.cassette.domain.models.PlaybackState
@@ -45,6 +47,7 @@ internal class PlaybackRepositoryImpl(
     private val playerEngine: PlayerEngine,
     private val mediaSessionController: PlatformMediaSessionController,
     private val albumRepository: AlbumRepository,
+    private val trackRemoteDataSource: TrackRemoteDataSourceImpl,
     private val coroutineDispatchers: CoroutineDispatchers,
 ) : PlaybackRepository {
     private val _currentTrack = MutableStateFlow<Track?>(null)
@@ -60,6 +63,9 @@ internal class PlaybackRepositoryImpl(
     private var positionUpdatesJob: Job? = null
     private var queueState = QueueState()
     private var restoredPositionMs = 0L
+    private var scrobbleTrackId: String? = null
+    private var scrobbleNowPlayingSent = false
+    private var scrobbleSubmissionSent = false
 
     init {
         mediaSessionController.setCallbacks(
@@ -147,10 +153,14 @@ internal class PlaybackRepositoryImpl(
 
     override suspend fun skipToNext() {
         if (queueState.repeatMode == RepeatMode.One) {
+            val current = queueState.current
             withContext(coroutineDispatchers.mainImmediate) {
                 playerEngine.seekTo(0L)
                 playerEngine.play()
                 updatePlaybackState(positionMs = 0L)
+            }
+            if (current != null) {
+                beginScrobbleSession(current)
             }
             return
         }
@@ -293,6 +303,61 @@ internal class PlaybackRepositoryImpl(
             updatePlaybackState(positionMs = positionMs)
             loadCurrentTrackCoverArtIfNeeded(currentTrack)
         }
+        beginScrobbleSession(currentTrack)
+        maybeSubmitScrobble(
+            track = currentTrack,
+            positionMs = positionMs,
+            durationMs = (currentTrack.durationSeconds?.toLong() ?: 0L) * 1_000L,
+        )
+    }
+
+    private fun beginScrobbleSession(track: Track) {
+        scrobbleTrackId = track.id
+        scrobbleNowPlayingSent = false
+        scrobbleSubmissionSent = false
+        sendNowPlaying(track)
+    }
+
+    private fun sendNowPlaying(track: Track) {
+        if (scrobbleNowPlayingSent && scrobbleTrackId == track.id) return
+        scrobbleNowPlayingSent = true
+        scope.launch(coroutineDispatchers.io) {
+            runCatching {
+                trackRemoteDataSource.scrobble(trackId = track.id, submission = false)
+            }.onFailure {
+                if (scrobbleTrackId == track.id) {
+                    scrobbleNowPlayingSent = false
+                }
+            }
+        }
+    }
+
+    private fun maybeSubmitScrobble(
+        track: Track,
+        positionMs: Long,
+        durationMs: Long,
+    ) {
+        if (scrobbleSubmissionSent && scrobbleTrackId == track.id) return
+        val resolvedDurationMs =
+            durationMs.takeIf { it > 0L }
+                ?: ((track.durationSeconds?.toLong() ?: 0L) * 1_000L)
+        if (!ScrobbleRules.shouldSubmit(positionMs = positionMs, durationMs = resolvedDurationMs)) {
+            return
+        }
+        scrobbleSubmissionSent = true
+        scope.launch(coroutineDispatchers.io) {
+            runCatching {
+                trackRemoteDataSource.scrobble(
+                    trackId = track.id,
+                    submission = true,
+                    timeMs = currentTimeMillis(),
+                )
+            }.onFailure {
+                if (scrobbleTrackId == track.id) {
+                    scrobbleSubmissionSent = false
+                }
+            }
+        }
     }
 
     private fun loadCurrentTrackCoverArtIfNeeded(currentTrack: Track) {
@@ -352,18 +417,27 @@ internal class PlaybackRepositoryImpl(
 
     private fun updatePlaybackState(positionMs: Long = playerEngine.currentPosition) {
         val duration = playerEngine.duration.takeIf { it > 0L } ?: 0L
+        val safePositionMs = positionMs.coerceAtLeast(0L)
         _playbackState.value =
             PlaybackState(
                 isPlaying = playerEngine.isPlaying,
-                positionMs = positionMs.coerceAtLeast(0L),
+                positionMs = safePositionMs,
                 durationMs = duration,
                 bufferedPositionMs = playerEngine.bufferedPosition.coerceAtLeast(0L),
                 isShuffleEnabled = queueState.isShuffleEnabled,
                 repeatMode = queueState.repeatMode,
             )
         mediaSessionController.update(_currentTrack.value, _playbackState.value)
+        val currentTrack = _currentTrack.value
+        if (currentTrack != null && playerEngine.isPlaying) {
+            maybeSubmitScrobble(
+                track = currentTrack,
+                positionMs = safePositionMs,
+                durationMs = duration,
+            )
+        }
         scope.launch(coroutineDispatchers.io) {
-            playbackQueueDao.updateCurrentPosition(ACTIVE_SESSION_ID, positionMs.coerceAtLeast(0L), currentTimeMillis())
+            playbackQueueDao.updateCurrentPosition(ACTIVE_SESSION_ID, safePositionMs, currentTimeMillis())
         }
     }
 
