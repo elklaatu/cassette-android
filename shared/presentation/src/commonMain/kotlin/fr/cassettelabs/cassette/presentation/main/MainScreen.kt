@@ -2,7 +2,6 @@ package fr.cassettelabs.cassette.presentation.main
 
 import cassette.shared.presentation.generated.resources.Res
 import cassette.shared.presentation.generated.resources.home_artists_title
-import cassette.shared.presentation.generated.resources.home_downloads_title
 import cassette.shared.presentation.generated.resources.home_tracks_title
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
@@ -86,6 +85,9 @@ import fr.cassettelabs.cassette.presentation.settings.SettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.appearance.AppearanceSettingsEvent
 import fr.cassettelabs.cassette.presentation.settings.appearance.AppearanceSettingsScreen
 import fr.cassettelabs.cassette.presentation.settings.appearance.AppearanceSettingsViewModel
+import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsEvent
+import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsScreen
+import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.logs.SettingsLogsEvent
 import fr.cassettelabs.cassette.presentation.settings.logs.SettingsLogsScreen
 import fr.cassettelabs.cassette.presentation.settings.logs.SettingsLogsViewModel
@@ -143,8 +145,7 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
             currentDestination?.hasRoute<Screens.PlaybackQueue>() != true &&
             currentDestination?.hasRoute<Screens.PlaylistCreate>() != true &&
             currentDestination?.hasRoute<Screens.ArtistList>() != true &&
-            currentDestination?.hasRoute<Screens.TrackList>() != true &&
-            currentDestination?.hasRoute<Screens.Downloads>() != true
+            currentDestination?.hasRoute<Screens.TrackList>() != true
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -271,12 +272,6 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                                         }
                                     }
 
-                                    HomeEvent.OnDownloadsClicked -> {
-                                        navController.navigate(Screens.Downloads) {
-                                            launchSingleTop = true
-                                        }
-                                    }
-
                                     HomeEvent.OnQueueClicked -> {
                                         navController.navigate(Screens.PlaybackQueue) {
                                             launchSingleTop = true
@@ -303,18 +298,6 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                     composable<Screens.TrackList> {
                         LibraryPlaceholderScreen(
                             title = Res.string.home_tracks_title,
-                            contentPadding = subScreenContentPadding,
-                            onEvent = { event ->
-                                when (event) {
-                                    LibraryPlaceholderEvent.OnBackClicked -> navController.navigateUp()
-                                }
-                            },
-                        )
-                    }
-
-                    composable<Screens.Downloads> {
-                        LibraryPlaceholderScreen(
-                            title = Res.string.home_downloads_title,
                             contentPadding = subScreenContentPadding,
                             onEvent = { event ->
                                 when (event) {
@@ -522,6 +505,24 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                             onEvent = { event ->
                                 when (event) {
                                     AppearanceSettingsEvent.OnBackClicked -> navController.navigateUp()
+                                    else -> Unit
+                                }
+
+                                viewModel.onEvent(event)
+                            },
+                        )
+                    }
+
+                    composable<Screens.SettingsLocalStorage> {
+                        val viewModel: LocalStorageSettingsViewModel = koinViewModel()
+                        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+                        LocalStorageSettingsScreen(
+                            contentPadding = subScreenContentPadding,
+                            uiState = uiState,
+                            onEvent = { event ->
+                                when (event) {
+                                    LocalStorageSettingsEvent.OnBackClicked -> navController.navigateUp()
                                     else -> Unit
                                 }
 

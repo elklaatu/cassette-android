@@ -29,7 +29,5 @@ internal sealed interface HomeEvent : Event {
 
     data object OnStarredClicked : HomeEvent
 
-    data object OnDownloadsClicked : HomeEvent
-
     data object OnQueueClicked : HomeEvent
 }
