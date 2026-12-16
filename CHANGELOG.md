@@ -23,6 +23,7 @@ This repository is a public fork of [CassetteLab/cassette-android](https://githu
 - Settings → LLM DJ; Home / Now Playing start–stop controls
 - Playback enqueue APIs + `PlaybackContextType.Dj`
 - Domain tests for ID filtering / `PlayDjSessionUseCase`
+- Android app unlock gate (biometric or device PIN) when a server is configured; re-locks when the app goes to background
 
 ### Merged from `main` (not part of this PR’s original commit)
 

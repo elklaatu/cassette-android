@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">Cassette</string>
+    <string name="app_lock_title">Cassette is locked</string>
+    <string name="app_lock_subtitle">Unlock with biometrics or your device PIN to open your library and saved API keys.</string>
+    <string name="app_lock_unlock">Unlock</string>
+    <string name="app_lock_prompt_title">Unlock Cassette</string>
+    <string name="app_lock_prompt_subtitle">Confirm it\u2019s you</string>
 </resources>
