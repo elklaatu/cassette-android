@@ -66,6 +66,9 @@ internal class PlaybackRepositoryImpl(
     private var scrobbleTrackId: String? = null
     private var scrobbleNowPlayingSent = false
     private var scrobbleSubmissionSent = false
+    private var scrobblePlayedMs = 0L
+    private var scrobblePlayingSinceMs: Long? = null
+    private var scrobbleStartedAtMs: Long? = null
 
     init {
         mediaSessionController.setCallbacks(
@@ -81,6 +84,7 @@ internal class PlaybackRepositoryImpl(
         playerEngine.setListener(
             object : PlayerEngineListener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    markScrobblePlaying(isPlaying)
                     updatePlaybackState()
                     if (isPlaying) {
                         startPositionUpdates()
@@ -92,12 +96,16 @@ internal class PlaybackRepositoryImpl(
                 override fun onPlaybackStateChanged(state: Int) {
                     updatePlaybackState()
                     if (state == PlayerState.ENDED) {
-                        scope.launch { skipToNext() }
+                        scope.launch {
+                            flushScrobbleForCurrentTrack(forceCompleted = true)
+                            skipToNext()
+                        }
                     }
                 }
 
                 override fun onPlayerError(message: String) {
                     stopPositionUpdates()
+                    markScrobblePlaying(false)
                     updatePlaybackState()
                 }
             },
@@ -111,6 +119,7 @@ internal class PlaybackRepositoryImpl(
         contextTracks: List<Track>,
         context: PlaybackContext?,
     ) {
+        flushScrobbleForCurrentTrack(forceCompleted = false)
         val upcoming = contextTracks.dropWhile { it.id != currentTrack.id }.drop(1)
         queueState =
             QueueState(
@@ -154,6 +163,7 @@ internal class PlaybackRepositoryImpl(
     override suspend fun skipToNext() {
         if (queueState.repeatMode == RepeatMode.One) {
             val current = queueState.current
+            flushScrobbleForCurrentTrack(forceCompleted = true)
             withContext(coroutineDispatchers.mainImmediate) {
                 playerEngine.seekTo(0L)
                 playerEngine.play()
@@ -166,6 +176,7 @@ internal class PlaybackRepositoryImpl(
         }
 
         val current = queueState.current ?: return
+        flushScrobbleForCurrentTrack(forceCompleted = false)
         val next = queueState.userQueue.firstOrNull() ?: queueState.contextQueue.firstOrNull()
         if (next == null) {
             if (queueState.repeatMode == RepeatMode.All) {
@@ -194,6 +205,7 @@ internal class PlaybackRepositoryImpl(
             return
         }
 
+        flushScrobbleForCurrentTrack(forceCompleted = false)
         val previous = queueState.history.lastOrNull() ?: return
         val current = queueState.current
         queueState =
@@ -280,6 +292,7 @@ internal class PlaybackRepositoryImpl(
     }
 
     private suspend fun restartQueueFromBeginning() {
+        flushScrobbleForCurrentTrack(forceCompleted = false)
         val allContextTracks = queueState.history + listOfNotNull(queueState.current) + queueState.contextQueue
         val nextQueue = if (queueState.isShuffleEnabled) allContextTracks.shuffled() else allContextTracks
         val next = nextQueue.firstOrNull() ?: return
@@ -304,18 +317,47 @@ internal class PlaybackRepositoryImpl(
             loadCurrentTrackCoverArtIfNeeded(currentTrack)
         }
         beginScrobbleSession(currentTrack)
-        maybeSubmitScrobble(
-            track = currentTrack,
-            positionMs = positionMs,
-            durationMs = (currentTrack.durationSeconds?.toLong() ?: 0L) * 1_000L,
-        )
     }
 
     private fun beginScrobbleSession(track: Track) {
         scrobbleTrackId = track.id
         scrobbleNowPlayingSent = false
         scrobbleSubmissionSent = false
+        scrobblePlayedMs = 0L
+        scrobblePlayingSinceMs = null
+        scrobbleStartedAtMs = currentTimeMillis()
+        if (playerEngine.isPlaying) {
+            markScrobblePlaying(true)
+        }
         sendNowPlaying(track)
+    }
+
+    private fun markScrobblePlaying(isPlaying: Boolean) {
+        val now = currentTimeMillis()
+        if (isPlaying) {
+            if (scrobblePlayingSinceMs == null) {
+                scrobblePlayingSinceMs = now
+            }
+        } else {
+            val since = scrobblePlayingSinceMs ?: return
+            scrobblePlayedMs += (now - since).coerceAtLeast(0L)
+            scrobblePlayingSinceMs = null
+        }
+    }
+
+    private fun listenedMs(): Long {
+        val since = scrobblePlayingSinceMs
+        return if (since != null) {
+            scrobblePlayedMs + (currentTimeMillis() - since).coerceAtLeast(0L)
+        } else {
+            scrobblePlayedMs
+        }
+    }
+
+    private fun resolvedDurationMs(track: Track, playerDurationMs: Long): Long {
+        val fromPlayer = playerDurationMs.takeIf { it > 0L } ?: 0L
+        val fromTrack = (track.durationSeconds?.toLong() ?: 0L) * 1_000L
+        return maxOf(fromPlayer, fromTrack)
     }
 
     private fun sendNowPlaying(track: Track) {
@@ -332,25 +374,50 @@ internal class PlaybackRepositoryImpl(
         }
     }
 
+    private fun flushScrobbleForCurrentTrack(forceCompleted: Boolean) {
+        val track = _currentTrack.value ?: return
+        if (scrobbleTrackId != track.id) return
+        markScrobblePlaying(false)
+        val durationMs = resolvedDurationMs(track, playerEngine.duration)
+        val positionMs =
+            if (forceCompleted && durationMs > 0L) {
+                durationMs
+            } else {
+                maxOf(playerEngine.currentPosition, listenedMs())
+            }
+        maybeSubmitScrobble(
+            track = track,
+            positionMs = positionMs,
+            durationMs = durationMs,
+            playedMs = listenedMs(),
+        )
+    }
+
     private fun maybeSubmitScrobble(
         track: Track,
         positionMs: Long,
         durationMs: Long,
+        playedMs: Long = listenedMs(),
     ) {
-        if (scrobbleSubmissionSent && scrobbleTrackId == track.id) return
-        val resolvedDurationMs =
-            durationMs.takeIf { it > 0L }
-                ?: ((track.durationSeconds?.toLong() ?: 0L) * 1_000L)
-        if (!ScrobbleRules.shouldSubmit(positionMs = positionMs, durationMs = resolvedDurationMs)) {
+        if (scrobbleTrackId != track.id) return
+        if (scrobbleSubmissionSent) return
+        val resolvedDurationMs = resolvedDurationMs(track, durationMs)
+        if (!ScrobbleRules.shouldSubmit(
+                positionMs = positionMs,
+                durationMs = resolvedDurationMs,
+                playedMs = playedMs,
+            )
+        ) {
             return
         }
         scrobbleSubmissionSent = true
+        val listenedAtMs = scrobbleStartedAtMs ?: currentTimeMillis()
         scope.launch(coroutineDispatchers.io) {
             runCatching {
                 trackRemoteDataSource.scrobble(
                     trackId = track.id,
                     submission = true,
-                    timeMs = currentTimeMillis(),
+                    timeMs = listenedAtMs,
                 )
             }.onFailure {
                 if (scrobbleTrackId == track.id) {
@@ -429,11 +496,12 @@ internal class PlaybackRepositoryImpl(
             )
         mediaSessionController.update(_currentTrack.value, _playbackState.value)
         val currentTrack = _currentTrack.value
-        if (currentTrack != null && playerEngine.isPlaying) {
+        if (currentTrack != null && scrobbleTrackId == currentTrack.id) {
             maybeSubmitScrobble(
                 track = currentTrack,
                 positionMs = safePositionMs,
                 durationMs = duration,
+                playedMs = listenedMs(),
             )
         }
         scope.launch(coroutineDispatchers.io) {

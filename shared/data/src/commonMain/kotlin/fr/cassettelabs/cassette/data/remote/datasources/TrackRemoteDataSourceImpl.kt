@@ -53,7 +53,8 @@ internal class TrackRemoteDataSourceImpl(
             httpClient
                 .get("${server.serverUrl.trimEnd('/')}/rest/scrobble.view") {
                     parameter("id", trackId)
-                    parameter("submission", submission)
+                    // Explicit strings — some Subsonic servers are picky about bool encoding.
+                    parameter("submission", if (submission) "true" else "false")
                     if (timeMs != null) {
                         parameter("time", timeMs)
                     }
