@@ -7,6 +7,7 @@ import androidx.compose.material.icons.rounded.ImageAspectRatio
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -20,6 +21,8 @@ import cassette.shared.presentation.generated.resources.settings_configuration_s
 import cassette.shared.presentation.generated.resources.settings_configuration_title
 import cassette.shared.presentation.generated.resources.settings_dj_subtitle
 import cassette.shared.presentation.generated.resources.settings_dj_title
+import cassette.shared.presentation.generated.resources.settings_lastfm_subtitle
+import cassette.shared.presentation.generated.resources.settings_lastfm_title
 import cassette.shared.presentation.generated.resources.settings_local_storage_subtitle
 import cassette.shared.presentation.generated.resources.settings_local_storage_title
 import cassette.shared.presentation.generated.resources.settings_logs_subtitle
@@ -39,6 +42,8 @@ private val AppearanceForeground = Color(0xFF7C3AED)
 private val AppearanceBackground = Color(0xFFEDE9FE)
 private val DjForeground = Color(0xFFBE123C)
 private val DjBackground = Color(0xFFFFE4E6)
+private val LastFmForeground = Color(0xFFB91C1C)
+private val LastFmBackground = Color(0xFFFEE2E2)
 
 internal enum class SettingsDestinations(
     val title: StringResource,
@@ -84,6 +89,15 @@ internal enum class SettingsDestinations(
         iconForegroundColor = DjForeground,
         iconBackgroundColor = DjBackground,
         destination = Screens.SettingsDj
+    ),
+    LastFm(
+        title = Res.string.settings_lastfm_title,
+        subTitle = Res.string.settings_lastfm_subtitle,
+        icon = Icons.Rounded.Equalizer,
+        iconShape = MaterialShapes.Cookie7Sided,
+        iconForegroundColor = LastFmForeground,
+        iconBackgroundColor = LastFmBackground,
+        destination = Screens.SettingsLastFm
     ),
     Logs(
         title = Res.string.settings_logs_title,

@@ -30,6 +30,7 @@ import fr.cassettelabs.cassette.data.remote.lastfm.LastFmClient
 import fr.cassettelabs.cassette.data.remote.llm.LlmClient
 import fr.cassettelabs.cassette.data.repositories.AlbumRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.DjSettingsRepositoryImpl
+import fr.cassettelabs.cassette.data.repositories.LastFmRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.LyricsRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.PlaybackRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.PlaylistRepositoryImpl
@@ -39,6 +40,7 @@ import fr.cassettelabs.cassette.data.repositories.TrackRepositoryImpl
 import fr.cassettelabs.cassette.domain.repositories.AlbumRepository
 import fr.cassettelabs.cassette.domain.repositories.DjSessionRepository
 import fr.cassettelabs.cassette.domain.repositories.DjSettingsRepository
+import fr.cassettelabs.cassette.domain.repositories.LastFmRepository
 import fr.cassettelabs.cassette.domain.repositories.LyricsRepository
 import fr.cassettelabs.cassette.domain.repositories.PlaybackRepository
 import fr.cassettelabs.cassette.domain.repositories.PlaylistRepository
@@ -103,6 +105,7 @@ val dataModule =
         singleOf(::TrackRepositoryImpl) bind TrackRepository::class
         singleOf(::LyricsRepositoryImpl) bind LyricsRepository::class
         singleOf(::DjSettingsRepositoryImpl) bind DjSettingsRepository::class
+        singleOf(::LastFmRepositoryImpl) bind LastFmRepository::class
         singleOf(::DjSessionEngine) bind DjSessionRepository::class
     }
 
