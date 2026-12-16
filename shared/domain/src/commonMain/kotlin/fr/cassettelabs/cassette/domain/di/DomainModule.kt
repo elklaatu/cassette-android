@@ -18,6 +18,7 @@ import fr.cassettelabs.cassette.domain.usecases.GetCurrentTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackStateUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackQueueUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetPlaylistCoverArtUseCase
+import fr.cassettelabs.cassette.domain.usecases.playlistDetail.AddTracksToPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistDetail.GetPlaylistTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetRecentlyAddedAlbumsUseCase
@@ -78,6 +79,7 @@ val domainModule =
         singleOf(::GetAllPlaylistsUseCase)
         singleOf(::GetPlaylistUseCase)
         singleOf(::GetPlaylistTracksUseCase)
+        singleOf(::AddTracksToPlaylistUseCase)
         singleOf(::GetPlaylistCoverArtUseCase)
         singleOf(::RefreshPlaylistsUseCase)
 

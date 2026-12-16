@@ -119,6 +119,17 @@ internal class PlaylistRepositoryImpl(
         return playlist
     }
 
+    override suspend fun addTracksToPlaylist(
+        playlistId: String,
+        trackIds: List<String>,
+    ) {
+        if (trackIds.isEmpty()) return
+        playlistRemoteDataSource.addSongsToPlaylist(playlistId, trackIds)
+        // Refresh local playlist metadata + tracks from the server.
+        getPlaylistTracks(playlistId)
+        refreshPlaylists()
+    }
+
     override suspend fun deletePlaylist(playlistId: String) {
         playlistRemoteDataSource.deletePlaylist(playlistId)
         playlistTrackDao.deletePlaylistTracks(playlistId)
