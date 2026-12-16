@@ -11,9 +11,11 @@ import fr.cassettelabs.cassette.domain.usecases.artistDetail.GetArtistAlbumsUseC
 import fr.cassettelabs.cassette.domain.usecases.artistDetail.GetArtistUseCase
 import fr.cassettelabs.cassette.domain.usecases.artistDetail.RefreshArtistUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistCreate.CreatePlaylistUseCase
+import fr.cassettelabs.cassette.domain.usecases.playlistCreate.ImportM3uPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.DeletePlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistCreate.GetAllTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistList.GetAllPlaylistsUseCase
+import fr.cassettelabs.cassette.domain.usecases.search.SearchLibraryUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetCurrentTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackStateUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.GetPlaybackQueueUseCase
@@ -74,6 +76,7 @@ val domainModule =
 
         // Playlists
         singleOf(::CreatePlaylistUseCase)
+        singleOf(::ImportM3uPlaylistUseCase)
         singleOf(::DeletePlaylistUseCase)
         singleOf(::GetAllTracksUseCase)
         singleOf(::GetAllPlaylistsUseCase)
@@ -82,6 +85,9 @@ val domainModule =
         singleOf(::AddTracksToPlaylistUseCase)
         singleOf(::GetPlaylistCoverArtUseCase)
         singleOf(::RefreshPlaylistsUseCase)
+
+        // Search
+        singleOf(::SearchLibraryUseCase)
 
         // Playback
         singleOf(::GetCurrentTrackUseCase)
