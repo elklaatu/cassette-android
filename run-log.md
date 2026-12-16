@@ -4,6 +4,23 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 ---
 
+## 2026-12-16 — Triage ready queue + nav feature agents
+
+**Triage**
+
+- Ready order now **P2b → P3 → I1b → D1a** (user-facing library/playback navigation before offline spike).
+- P2b: restore Add to playlist + picker on `AddTracksToPlaylistUseCase`.
+- P3: mostly UI — `EnqueueUpcomingTracksUseCase` / `enqueueUpcoming` already exist; coordinate albumDetail merge with P2b.
+- I1b: SAF M3U import on Playlists; independent parallel track.
+- D1a: deferred behind those three.
+- Found-while-working: continuous LLM DJ radio already shipped; chat/tool DJ still later.
+
+**Agents**
+
+- Parallel tracks for P2b, P3, I1b (separate branches/VMs). D1a not started.
+
+---
+
 ## 2026-12-16 — Near-term features landed on main branch tip
 
 **Context**
