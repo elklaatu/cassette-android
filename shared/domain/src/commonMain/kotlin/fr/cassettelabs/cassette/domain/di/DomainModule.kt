@@ -47,6 +47,7 @@ import fr.cassettelabs.cassette.domain.usecases.playback.SkipToNextTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.SkipToPreviousTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.EnqueueUpcomingTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.PlayDjSessionUseCase
+import fr.cassettelabs.cassette.domain.usecases.download.DownloadTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.dj.GetDjSettingsUseCase
 import fr.cassettelabs.cassette.domain.usecases.dj.SaveDjSettingsUseCase
 import fr.cassettelabs.cassette.domain.usecases.dj.StartDjSessionUseCase
@@ -126,6 +127,7 @@ val domainModule =
         singleOf(::SkipToPreviousTrackUseCase)
         singleOf(::EnqueueUpcomingTracksUseCase)
         singleOf(::PlayDjSessionUseCase)
+        singleOf(::DownloadTrackUseCase)
 
         // LLM DJ
         singleOf(::GetDjSettingsUseCase)

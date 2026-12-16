@@ -11,6 +11,7 @@ import fr.cassettelabs.cassette.data.dj.CandidateCatalogBuilder
 import fr.cassettelabs.cassette.data.dj.DjSessionEngine
 import fr.cassettelabs.cassette.data.local.dao.CoverArtDao
 import fr.cassettelabs.cassette.data.local.dao.DjSettingsDao
+import fr.cassettelabs.cassette.data.local.dao.DownloadedTrackDao
 import fr.cassettelabs.cassette.data.local.dao.LocalDataDao
 import fr.cassettelabs.cassette.data.local.dao.PlaybackQueueDao
 import fr.cassettelabs.cassette.data.local.dao.PlaylistDao
@@ -28,16 +29,17 @@ import fr.cassettelabs.cassette.data.remote.ktor.plugins.CassetteRequestDefaults
 import fr.cassettelabs.cassette.data.remote.ktor.plugins.LoggerPluginProvider
 import fr.cassettelabs.cassette.data.remote.lastfm.LastFmClient
 import fr.cassettelabs.cassette.data.remote.llm.LlmClient
+import fr.cassettelabs.cassette.data.remote.download.TrackDownloadClient
 import fr.cassettelabs.cassette.data.remote.player.DefaultMediaResolver
 import fr.cassettelabs.cassette.data.remote.player.DownloadedTrackStore
 import fr.cassettelabs.cassette.data.remote.player.MediaResolver
-import fr.cassettelabs.cassette.data.remote.player.NoopDownloadedTrackStore
 import fr.cassettelabs.cassette.data.remote.player.NoopStreamCacheStore
 import fr.cassettelabs.cassette.data.remote.player.StreamCacheStore
 import fr.cassettelabs.cassette.data.remote.player.StreamUrlBuilder
 import fr.cassettelabs.cassette.data.remote.player.SubsonicStreamUrlBuilder
 import fr.cassettelabs.cassette.data.repositories.AlbumRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.DjSettingsRepositoryImpl
+import fr.cassettelabs.cassette.data.repositories.DownloadedTracksRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.LastFmRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.LyricsRepositoryImpl
 import fr.cassettelabs.cassette.data.repositories.PlaybackRepositoryImpl
@@ -48,6 +50,7 @@ import fr.cassettelabs.cassette.data.repositories.TrackRepositoryImpl
 import fr.cassettelabs.cassette.domain.repositories.AlbumRepository
 import fr.cassettelabs.cassette.domain.repositories.DjSessionRepository
 import fr.cassettelabs.cassette.domain.repositories.DjSettingsRepository
+import fr.cassettelabs.cassette.domain.repositories.DownloadedTracksRepository
 import fr.cassettelabs.cassette.domain.repositories.LastFmRepository
 import fr.cassettelabs.cassette.domain.repositories.LyricsRepository
 import fr.cassettelabs.cassette.domain.repositories.PlaybackRepository
@@ -60,6 +63,7 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
+import org.koin.dsl.binds
 import org.koin.dsl.module
 
 private const val EXTERNAL_HTTP_CLIENT = "externalHttpClient"
@@ -87,6 +91,7 @@ val dataModule =
         single<PlaylistTrackDao> { get<CassetteDatabase>().playlistTrackDao() }
         single<PlaybackQueueDao> { get<CassetteDatabase>().playbackQueueDao() }
         single<DjSettingsDao> { get<CassetteDatabase>().djSettingsDao() }
+        single<DownloadedTrackDao> { get<CassetteDatabase>().downloadedTrackDao() }
 
         singleOf(::KtorClientProviderImpl)
         single<HttpClient> { get<KtorClientProviderImpl>().getClient() }
@@ -104,11 +109,17 @@ val dataModule =
         singleOf(::PlaylistRemoteDataSourceImpl)
         singleOf(::SearchRemoteDataSourceImpl)
         singleOf(::TrackRemoteDataSourceImpl)
+        single<TrackDownloadClient> {
+            val remote = get<TrackRemoteDataSourceImpl>()
+            TrackDownloadClient(remote::downloadTrack)
+        }
 
-        singleOf(::NoopDownloadedTrackStore) bind DownloadedTrackStore::class
         singleOf(::NoopStreamCacheStore) bind StreamCacheStore::class
         singleOf(::SubsonicStreamUrlBuilder) bind StreamUrlBuilder::class
         singleOf(::DefaultMediaResolver) bind MediaResolver::class
+
+        singleOf(::DownloadedTracksRepositoryImpl) binds
+            arrayOf(DownloadedTracksRepository::class, DownloadedTrackStore::class)
 
         singleOf(::ServerConfigurationRepositoryImpl) bind ServerConfigurationRepository::class
         singleOf(::AlbumRepositoryImpl) bind AlbumRepository::class
