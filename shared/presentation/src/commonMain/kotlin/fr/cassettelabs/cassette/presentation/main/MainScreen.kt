@@ -55,6 +55,9 @@ import fr.cassettelabs.cassette.presentation.artistList.ArtistListViewModel
 import fr.cassettelabs.cassette.presentation.trackList.TrackListEvent
 import fr.cassettelabs.cassette.presentation.trackList.TrackListScreen
 import fr.cassettelabs.cassette.presentation.trackList.TrackListViewModel
+import fr.cassettelabs.cassette.presentation.search.SearchEvent
+import fr.cassettelabs.cassette.presentation.search.SearchScreen
+import fr.cassettelabs.cassette.presentation.search.SearchViewModel
 import fr.cassettelabs.cassette.presentation.core.NowPlayingSnack
 import fr.cassettelabs.cassette.presentation.core.navigation.Screens
 import fr.cassettelabs.cassette.presentation.core.serverConfiguration.ServerConfigurationEvent
@@ -150,7 +153,8 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
             currentDestination?.hasRoute<Screens.PlaybackQueue>() != true &&
             currentDestination?.hasRoute<Screens.PlaylistCreate>() != true &&
             currentDestination?.hasRoute<Screens.ArtistList>() != true &&
-            currentDestination?.hasRoute<Screens.TrackList>() != true
+            currentDestination?.hasRoute<Screens.TrackList>() != true &&
+            currentDestination?.hasRoute<Screens.Search>() != true
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -228,6 +232,12 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                             uiState = uiState,
                             onEvent = { event ->
                                 when (event) {
+                                    HomeEvent.OnSearchClicked -> {
+                                        navController.navigate(Screens.Search) {
+                                            launchSingleTop = true
+                                        }
+                                    }
+
                                     HomeEvent.OnArtistsClicked -> {
                                         navController.navigate(Screens.ArtistList) {
                                             launchSingleTop = true
@@ -318,6 +328,32 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                             onEvent = { event ->
                                 when (event) {
                                     TrackListEvent.OnBackClicked -> navController.navigateUp()
+                                    else -> Unit
+                                }
+                                viewModel.onEvent(event)
+                            },
+                        )
+                    }
+
+                    composable<Screens.Search> {
+                        val viewModel: SearchViewModel = koinViewModel()
+                        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                        SearchScreen(
+                            contentPadding = subScreenContentPadding,
+                            uiState = uiState,
+                            onEvent = { event ->
+                                when (event) {
+                                    SearchEvent.OnBackClicked -> navController.navigateUp()
+                                    is SearchEvent.OnArtistClicked -> {
+                                        navController.navigate(Screens.ArtistDetail(artistId = event.artistId)) {
+                                            launchSingleTop = true
+                                        }
+                                    }
+                                    is SearchEvent.OnAlbumClicked -> {
+                                        navController.navigate(Screens.AlbumDetail(albumId = event.albumId)) {
+                                            launchSingleTop = true
+                                        }
+                                    }
                                     else -> Unit
                                 }
                                 viewModel.onEvent(event)

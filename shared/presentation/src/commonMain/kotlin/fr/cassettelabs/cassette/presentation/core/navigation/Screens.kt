@@ -53,6 +53,9 @@ sealed interface Screens {
     data object TrackList : Screens
 
     @Serializable
+    data object Search : Screens
+
+    @Serializable
     data object PlaylistList : Screens
 
     @Serializable

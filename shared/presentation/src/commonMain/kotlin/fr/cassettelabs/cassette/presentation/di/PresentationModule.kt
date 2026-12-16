@@ -15,6 +15,7 @@ import fr.cassettelabs.cassette.presentation.playlistCreate.PlaylistCreateViewMo
 import fr.cassettelabs.cassette.presentation.playlistDetail.PlaylistDetailViewModel
 import fr.cassettelabs.cassette.presentation.playlistList.PlaylistListViewModel
 import fr.cassettelabs.cassette.presentation.playbackQueue.PlaybackQueueViewModel
+import fr.cassettelabs.cassette.presentation.search.SearchViewModel
 import fr.cassettelabs.cassette.presentation.settings.SettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.appearance.AppearanceSettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsViewModel
@@ -45,6 +46,7 @@ val presentationModule =
         viewModelOf(::PlaylistListViewModel)
         viewModelOf(::PlaylistDetailViewModel)
         viewModelOf(::PlaybackQueueViewModel)
+        viewModelOf(::SearchViewModel)
         viewModelOf(::StarredViewModel)
         viewModelOf(::TrackListViewModel)
     }
