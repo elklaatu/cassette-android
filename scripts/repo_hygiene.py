@@ -42,6 +42,7 @@ ROOT_ALLOWLIST = frozenset(
         "build",  # root Gradle build dir (gitignored)
         "build.gradle.kts",
         "desktopApp",
+        "docker",
         "docs",
         "documentation",
         "gradle",

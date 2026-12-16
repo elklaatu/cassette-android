@@ -4,6 +4,32 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 ---
 
+## 2026-12-16 — SR1 server resource isolation
+
+**Context**
+
+- Agent ticks and live probes were loading the user’s personal Navidrome while working on the app.
+
+**Shipped**
+
+- Policy: `.cursor/rules/server-isolation.mdc` + loop/backlog/skill/RULES/STATE/README pointers
+- Guide: `docs/dev/server-isolation.md`
+- Disposable live: `docker/navidrome` Compose stack (music volume + gitignored data)
+- Fixtures: Ktor `MockEngine` helpers + search3 / getArtists / getLyricsBySongId tests under `shared/data` commonTest
+- Hygiene allowlist: `CHANGELOG.md`, `docker/`
+
+**Verification**
+
+- `python3 scripts/check.py` — OK
+- `./gradlew :shared:data:jvmTest --tests 'fr.cassettelabs.cassette.data.remote.subsonic.*'` — BUILD SUCCESSFUL (no live Subsonic host)
+
+**Deferred**
+
+- Richer fixture corpus (playlists, scrobble, cover art bytes)
+- Optional sample tracks under `docker/navidrome/music/` (keep royalty-free / user-supplied)
+
+---
+
 ## 2026-12-16 — Combined nav features (P2b + P3 + I1b)
 
 **Context**
@@ -15,6 +41,7 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 - P2b: shared playlist picker on album/playlist detail menus
 - P3: Add to queue via `EnqueueUpcomingTracksUseCase` on the same sheets
 - I1b: Playlists import FAB → SAF `.m3u`/`.m3u8` → match summary / error
+
 
 ---
 

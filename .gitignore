@@ -20,3 +20,11 @@ node_modules/
 androidApp/release/**
 __pycache__/
 *.py[cod]
+
+# Disposable local Navidrome (docker/navidrome)
+docker/navidrome/data/
+docker/navidrome/music/*
+!docker/navidrome/music/.gitkeep
+.env
+.env.local
+.env.production

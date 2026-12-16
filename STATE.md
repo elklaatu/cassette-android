@@ -57,15 +57,17 @@ Entities under `shared/data/.../local/entities/`: server config + custom headers
 
 ## Verification (today)
 
-Loop hygiene: `python scripts/check.py` (root allowlist, loop files, ≤1 `doing` ticket). No CI / ktlint / detekt yet. Gradle per [AGENTS.md](AGENTS.md), for example:
+Loop hygiene: `python3 scripts/check.py` (root allowlist, loop files, ≤1 `doing` ticket). No CI / ktlint / detekt yet. Gradle per [AGENTS.md](AGENTS.md), for example:
 
 ```bash
-python scripts/check.py
+python3 scripts/check.py
 ./gradlew :androidApp:assembleDebug
 ./gradlew :shared:domain:allTests
 ./gradlew :shared:data:allTests
 ./gradlew :shared:presentation:allTests
 ```
+
+**Server isolation:** agents must not hit a personal Navidrome. Prefer offline tests + Subsonic fixtures (`shared/data` commonTest). Optional disposable live: `docker/navidrome` or the public demo. See [docs/dev/server-isolation.md](docs/dev/server-isolation.md).
 
 ## Open product gaps (vs iOS Cassette)
 
@@ -73,6 +75,7 @@ Real offline downloads, ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-se
 
 ## Agent loop
 
-- Rules: `.cursor/rules/`
+- Rules: `.cursor/rules/` (includes `server-isolation.mdc`)
 - Skill: `.cursor/skills/cassette-loop/SKILL.md`
 - One ticket at a time from `docs/loop/BACKLOG.md`
+- Dev server isolation guide: `docs/dev/server-isolation.md`
