@@ -4,7 +4,8 @@ package fr.cassettelabs.cassette.data.remote.player
  * Resolves what [PlayerEngine] should play for a track.
  *
  * Priority (offline prep): completed download → short-lived stream cache → live Subsonic stream.
- * D1b owns real download/cache stores; D1a ships the contract + stream fallback.
+ * Downloads are backed by [fr.cassettelabs.cassette.data.repositories.DownloadedTracksRepositoryImpl];
+ * stream-cache remains noop until a dedicated cache ticket.
  */
 internal interface MediaResolver {
     suspend fun resolve(trackId: String): ResolvedMedia
@@ -30,7 +31,7 @@ internal enum class MediaOrigin {
 }
 
 /**
- * Completed offline downloads (Subsonic `download.view` artifacts). Empty until D1b.
+ * Completed offline downloads (Subsonic `download.view` artifacts).
  */
 internal interface DownloadedTrackStore {
     suspend fun localPathOrNull(trackId: String): String?

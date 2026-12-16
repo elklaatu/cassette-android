@@ -136,7 +136,7 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 
 Ready queue was reordered for user-facing library/playback navigation first. P2b, P3, and I1b shipped together on `cursor/nav-features-combined-7855` (supersedes #6/#7/#8).
 
-Priority: **D1b** next (D1a done).
+Priority: **D1c** next (D1b done).
 
 ### P2b — Add-to-playlist picker UI
 - Pillar: library
@@ -175,11 +175,11 @@ Priority: **D1b** next (D1a done).
 
 ### D1b — Download service + DownloadedTrackStore
 - Pillar: parity
-- Status: ready
+- Status: done
 - Goal: Persist completed Subsonic `download.view` files and register them with `DownloadedTrackStore` so MediaResolver plays local paths offline.
 - Touches: new download store/DAO under `shared/data`, `download.view` remote helper, DI swap for `NoopDownloadedTrackStore`, optional JVM tests with temp files
 - Accept: `./gradlew :shared:data:compileKotlinJvm :shared:data:jvmTest`; given a downloaded track id, `MediaResolver` returns `ResolvedMedia.Local` with origin `Downloaded` without network.
-- Notes: Keep stream fallback when file missing/corrupt. No Downloads Home UI yet (D1c). Prefer fixture/offline verification (SR1).
+- Notes: Room `downloaded_tracks` (DB v9) + platform file stores; `DownloadTrackUseCase`; missing files clear the row and fall back to stream. UI is D1c.
 
 ### D1c — Downloads screen + Home entry
 - Pillar: parity
@@ -188,7 +188,7 @@ Priority: **D1b** next (D1a done).
 - Touches: `presentation/` downloads screen, `HomeScreen` / `MainScreen` / `Screens`, strings; read from D1b store
 - Accept: `./gradlew :shared:presentation:compileKotlinJvm`; Home → Downloads lists downloaded tracks (or empty/error), not a dead placeholder.
 - Skill: jetpack-compose-ui
-- Notes: Blocked on D1b for real data; can stub empty list only if Notes say so — prefer after D1b.
+- Notes: Uses `DownloadedTracksRepository` from D1b (`downloadTrack` / `removeDownload` / observe later).
 
 ## Found while working
 

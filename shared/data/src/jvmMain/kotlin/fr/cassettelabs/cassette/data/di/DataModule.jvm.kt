@@ -3,6 +3,8 @@ package fr.cassettelabs.cassette.data.di
 import fr.cassettelabs.cassette.data.local.DatabaseBuilderFactory
 import fr.cassettelabs.cassette.data.remote.coverart.CoverArtProcessor
 import fr.cassettelabs.cassette.data.remote.coverart.DesktopCoverArtProcessor
+import fr.cassettelabs.cassette.data.remote.download.DesktopDownloadedTrackFileStore
+import fr.cassettelabs.cassette.data.remote.download.DownloadedTrackFileStore
 import fr.cassettelabs.cassette.data.remote.player.DesktopMediaSessionController
 import fr.cassettelabs.cassette.data.remote.player.DesktopPlayerEngine
 import fr.cassettelabs.cassette.data.remote.player.PlayerEngine
@@ -16,6 +18,7 @@ actual val dataPlatformModule: Module
     get() = module {
         singleOf(::DatabaseBuilderFactory)
         singleOf(::DesktopCoverArtProcessor) bind CoverArtProcessor::class
+        singleOf(::DesktopDownloadedTrackFileStore) bind DownloadedTrackFileStore::class
         singleOf(::DesktopPlayerEngine) bind PlayerEngine::class
         singleOf(::DesktopMediaSessionController) bind PlatformMediaSessionController::class
     }

@@ -41,11 +41,11 @@ Product north star: [CassetteLab/cassette](https://github.com/CassetteLab/casset
 | Area | Status | Notes |
 |------|--------|--------|
 | Onboarding cache step | Stub screen, not in nav | `onBoarding/onBoardingCache/` |
-| Offline downloads | Not in UI | Removed from Home until the downloads epic ships (`D1*`) |
+| Offline downloads | Store ready, UI pending (D1c) | `DownloadTrackUseCase` + Room/files; Home entry still removed |
 
-## Persistence (Room v7)
+## Persistence (Room v9)
 
-Entities under `shared/data/.../local/entities/`: server config + custom headers, albums, album tracks, artists, tracks, playlists, playlist tracks, starred albums/tracks, cover art, playback session, playback queue.
+Entities under `shared/data/.../local/entities/`: server config + custom headers, albums, album tracks, artists, tracks, playlists, playlist tracks, starred albums/tracks, cover art, playback session, playback queue, downloaded tracks.
 
 ## Playback
 
@@ -53,7 +53,7 @@ Entities under `shared/data/.../local/entities/`: server config + custom headers
 - Queue + session persisted locally
 - Subsonic `scrobble.view`: now-playing on track start; submission after half track or 4 minutes (min 30s). Failures are swallowed so playback continues. Navidrome forwards to Last.fm when the user account is linked.
 - No dedicated foreground `Service` in the AndroidManifest yet
-- `MediaResolver` (download → cache → stream) wired into playback; download/cache stores are noop until D1b
+- `MediaResolver` (download → cache → stream) wired into playback; downloads via `DownloadedTracksRepository` / `download.view` (stream-cache store still noop)
 
 ## Verification (today)
 
@@ -71,7 +71,7 @@ python3 scripts/check.py
 
 ## Open product gaps (vs iOS Cassette)
 
-Real offline downloads (D1b store + D1c UI), ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Continuous LLM DJ radio shipped (Settings → DJ); chat/tool DJ later. Next ready ticket: D1b download service. Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
+Offline Downloads UI (D1c), ListenBrainz (direct), mood/AudioMuse, Wrapped, multi-server, store release. Continuous LLM DJ radio shipped (Settings → DJ); chat/tool DJ later. Next ready ticket: D1c Downloads screen. Lyrics: Now Playing via OpenSubsonic `getLyricsBySongId` (legacy `getLyrics` fallback). Last.fm works via Navidrome + client `scrobble.view` (SC1). See README roadmap.
 
 ## Agent loop
 

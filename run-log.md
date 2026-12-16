@@ -4,6 +4,34 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 ---
 
+## 2026-12-16 — D1b download store + download.view
+
+**Context**
+
+- D1a shipped `MediaResolver` with noop `DownloadedTrackStore`.
+- Need real persistence so resolved local paths can play offline.
+
+**Shipped**
+
+- Room `downloaded_tracks` + DB v9; `DownloadedTrackDao`
+- Platform `DownloadedTrackFileStore` (Android/Desktop/iOS)
+- `TrackRemoteDataSourceImpl.downloadTrack` → Subsonic `download.view` (raw bytes)
+- `DownloadedTracksRepositoryImpl` binds domain repo + `DownloadedTrackStore`
+- `DownloadTrackUseCase`; missing files clear DB row and fall back to stream
+
+**Verification**
+
+- `python3 scripts/check.py`
+- `./gradlew :shared:data:jvmTest --tests '...DownloadedTracksRepositoryImplTest' --tests '...DefaultMediaResolverTest' :shared:domain:compileKotlinJvm :shared:presentation:compileKotlinJvm`
+
+**Deferred**
+
+- D1c Downloads screen + Home entry
+- Observe-all downloads Flow for UI
+- Foreground download service / progress notifications
+
+---
+
 ## 2026-12-16 — D1a MediaResolver spike (offline prep)
 
 **Context**

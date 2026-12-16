@@ -9,6 +9,7 @@ import fr.cassettelabs.cassette.data.local.dao.AlbumTrackDao
 import fr.cassettelabs.cassette.data.local.dao.ArtistDao
 import fr.cassettelabs.cassette.data.local.dao.CoverArtDao
 import fr.cassettelabs.cassette.data.local.dao.DjSettingsDao
+import fr.cassettelabs.cassette.data.local.dao.DownloadedTrackDao
 import fr.cassettelabs.cassette.data.local.dao.LocalDataDao
 import fr.cassettelabs.cassette.data.local.dao.PlaybackQueueDao
 import fr.cassettelabs.cassette.data.local.dao.PlaylistDao
@@ -20,6 +21,7 @@ import fr.cassettelabs.cassette.data.local.entities.AlbumTrackEntity
 import fr.cassettelabs.cassette.data.local.entities.ArtistEntity
 import fr.cassettelabs.cassette.data.local.entities.CoverArtEntity
 import fr.cassettelabs.cassette.data.local.entities.DjSettingsEntity
+import fr.cassettelabs.cassette.data.local.entities.DownloadedTrackEntity
 import fr.cassettelabs.cassette.data.local.entities.PlaybackQueueItemEntity
 import fr.cassettelabs.cassette.data.local.entities.PlaybackSessionEntity
 import fr.cassettelabs.cassette.data.local.entities.PlaylistEntity
@@ -46,8 +48,9 @@ import fr.cassettelabs.cassette.data.local.entities.TrackEntity
         PlaybackSessionEntity::class,
         PlaybackQueueItemEntity::class,
         DjSettingsEntity::class,
+        DownloadedTrackEntity::class,
     ],
-    version = 8,
+    version = 9,
 )
 @ConstructedBy(CassetteDatabaseConstructor::class)
 internal abstract class CassetteDatabase : RoomDatabase() {
@@ -72,6 +75,8 @@ internal abstract class CassetteDatabase : RoomDatabase() {
     abstract fun playbackQueueDao(): PlaybackQueueDao
 
     abstract fun djSettingsDao(): DjSettingsDao
+
+    abstract fun downloadedTrackDao(): DownloadedTrackDao
 }
 
 @Suppress("NO_ACTUAL_FOR_EXPECT")

@@ -12,6 +12,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.http.isSuccess
 
 internal class TrackRemoteDataSourceImpl(
     private val serverConfigurationDao: ServerConfigurationDao,
@@ -80,6 +81,30 @@ internal class TrackRemoteDataSourceImpl(
         if (subsonicResponse.status != "ok") {
             throw IllegalStateException("Subsonic scrobble failed")
         }
+    }
+
+    /**
+     * Subsonic [download](https://opensubsonic.netlify.app/docs/endpoints/download/).
+     * Returns raw audio bytes (not JSON).
+     */
+    suspend fun downloadTrack(trackId: String): ByteArray {
+        val configuration =
+            serverConfigurationDao.getServerConfiguration()
+                ?: throw IllegalStateException("No server configuration found")
+        val server = configuration.serverConfiguration
+
+        val response =
+            httpClient.get("${server.serverUrl.trimEnd('/')}/rest/download.view") {
+                parameter("id", trackId)
+            }
+        if (!response.status.isSuccess()) {
+            throw IllegalStateException("Subsonic download failed (${response.status})")
+        }
+        val bytes = response.body<ByteArray>()
+        if (bytes.isEmpty()) {
+            throw IllegalStateException("Subsonic download returned empty payload")
+        }
+        return bytes
     }
 
     /**
