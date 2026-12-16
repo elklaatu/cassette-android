@@ -23,6 +23,10 @@ internal sealed interface PlaylistDetailEvent : Event {
         val trackId: String,
     ) : PlaylistDetailEvent
 
+    data class OnAddToQueue(
+        val trackId: String,
+    ) : PlaylistDetailEvent
+
     data object OnPlaylistPickerDismissed : PlaylistDetailEvent
 
     data class OnPlaylistPicked(

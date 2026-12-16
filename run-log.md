@@ -55,6 +55,30 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 - P3 Add to queue (menus stay hidden)
 - I1b M3U file picker UI
 
+---
+
+## 2026-12-16 — P3 Add to queue (append)
+
+**Context**
+
+- P1 had removed stub Add to queue / Add to playlist menu rows; domain enqueue already existed for DJ.
+
+**Shipped**
+
+- Album + playlist track bottom sheets: restore **Add to queue** → `EnqueueUpcomingTracksUseCase` → `userQueue`
+- Album menu: **Add to queue** appends all album tracks (unique)
+- Hygiene: allowlist `CHANGELOG.md` in `scripts/repo_hygiene.py`
+
+**Verification**
+
+- `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm`
+- `python3 scripts/check.py`
+
+**Deferred**
+
+- P2b add-to-playlist picker (left those menu rows alone)
+
+---
 
 ## 2026-12-16 — Near-term features landed on main branch tip
 

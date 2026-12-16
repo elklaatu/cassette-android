@@ -200,6 +200,10 @@ internal fun AlbumDetailScreen(
                         selectedTrackId = null
                         onEvent(AlbumDetailEvent.OnAddToPlaylist(id))
                     },
+                    onAddToQueueClick = {
+                        selectedTrackId = null
+                        onEvent(AlbumDetailEvent.OnAddToQueue(id))
+                    },
                 )
             }
         }
@@ -218,6 +222,10 @@ internal fun AlbumDetailScreen(
                 onAddToPlaylistClick = {
                     showBottomSheet = false
                     onEvent(AlbumDetailEvent.OnAddAlbumToPlaylist)
+                },
+                onAddToQueueClick = {
+                    showBottomSheet = false
+                    onEvent(AlbumDetailEvent.OnAddAlbumToQueue)
                 },
             )
         }

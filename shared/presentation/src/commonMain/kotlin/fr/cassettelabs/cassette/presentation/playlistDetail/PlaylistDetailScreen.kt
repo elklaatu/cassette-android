@@ -194,6 +194,10 @@ internal fun PlaylistDetailScreen(
                         selectedTrackId = null
                         onEvent(PlaylistDetailEvent.OnAddToPlaylist(id))
                     },
+                    onAddToQueueClick = {
+                        selectedTrackId = null
+                        onEvent(PlaylistDetailEvent.OnAddToQueue(id))
+                    },
                 )
             }
         }

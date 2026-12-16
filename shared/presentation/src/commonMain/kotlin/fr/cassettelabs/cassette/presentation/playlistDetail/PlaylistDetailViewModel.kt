@@ -11,6 +11,7 @@ import fr.cassettelabs.cassette.domain.usecases.GetPlaylistCoverArtUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistDetail.GetPlaylistTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.DeletePlaylistUseCase
+import fr.cassettelabs.cassette.domain.usecases.playback.EnqueueUpcomingTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.PlayTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistDetail.AddTracksToPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistList.GetAllPlaylistsUseCase
@@ -29,6 +30,7 @@ internal class PlaylistDetailViewModel(
     private val getAlbumCoverArtUseCase: GetAlbumCoverArtUseCase,
     private val getPlaylistCoverArtUseCase: GetPlaylistCoverArtUseCase,
     private val playTrackUseCase: PlayTrackUseCase,
+    private val enqueueUpcomingTracksUseCase: EnqueueUpcomingTracksUseCase,
     private val deletePlaylistUseCase: DeletePlaylistUseCase,
     private val setTrackStarredUseCase: SetTrackStarredUseCase,
     private val getAllPlaylistsUseCase: GetAllPlaylistsUseCase,
@@ -54,6 +56,7 @@ internal class PlaylistDetailViewModel(
             PlaylistDetailEvent.OnDeletePlaylist -> deletePlaylist()
             is PlaylistDetailEvent.OnLikeTrack -> toggleTrackStarred(event.trackId)
             is PlaylistDetailEvent.OnAddToPlaylist -> openPlaylistPicker(listOf(event.trackId))
+            is PlaylistDetailEvent.OnAddToQueue -> enqueueTrack(event.trackId)
             PlaylistDetailEvent.OnPlaylistPickerDismissed -> dismissPlaylistPicker()
             is PlaylistDetailEvent.OnPlaylistPicked -> addTracksToSelectedPlaylist(event.playlistId)
             PlaylistDetailEvent.OnAddToPlaylistResultConsumed -> {
@@ -64,15 +67,7 @@ internal class PlaylistDetailViewModel(
 
     private fun playTrack(trackId: String) {
         val playlist = uiState.value.playlist ?: return
-        val contextTracks =
-            uiState.value.tracks.map { track ->
-                track.copy(
-                    albumId = track.albumId ?: playlist.id,
-                    albumName = track.albumName,
-                    coverArt = track.coverArt,
-                    coverArtFilePath = track.coverArtFilePath,
-                )
-            }
+        val contextTracks = playlistContextTracks(playlist.id)
         contextTracks
             .firstOrNull { it.id == trackId }
             ?.let { currentTrack ->
@@ -85,6 +80,28 @@ internal class PlaylistDetailViewModel(
                 }
             }
     }
+
+    private fun enqueueTrack(trackId: String) {
+        val playlist = uiState.value.playlist ?: return
+        val track = playlistContextTracks(playlist.id).firstOrNull { it.id == trackId } ?: return
+        viewModelScope.launch {
+            try {
+                enqueueUpcomingTracksUseCase(listOf(track))
+            } catch (exception: Exception) {
+                logger.w("Unable to add track $trackId to queue" + ": " + exception.message)
+            }
+        }
+    }
+
+    private fun playlistContextTracks(playlistId: String) =
+        uiState.value.tracks.map { track ->
+            track.copy(
+                albumId = track.albumId ?: playlistId,
+                albumName = track.albumName,
+                coverArt = track.coverArt,
+                coverArtFilePath = track.coverArtFilePath,
+            )
+        }
 
     private fun loadPlaylist() {
         viewModelScope.launch {

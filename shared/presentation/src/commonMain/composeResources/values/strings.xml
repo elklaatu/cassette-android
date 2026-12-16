@@ -100,6 +100,7 @@
     <string name="album_detail_like">Like album</string>
     <string name="album_detail_dislike">Dislike album</string>
     <string name="album_detail_add_to_playlist">Add to playlist</string>
+    <string name="album_detail_add_to_queue">Add to queue</string>
 
     <!-- Playlist picker -->
     <string name="playlist_picker_title">Add to playlist</string>
