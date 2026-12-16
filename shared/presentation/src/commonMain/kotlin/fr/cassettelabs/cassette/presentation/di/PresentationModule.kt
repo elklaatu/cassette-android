@@ -16,6 +16,7 @@ import fr.cassettelabs.cassette.presentation.playlistList.PlaylistListViewModel
 import fr.cassettelabs.cassette.presentation.playbackQueue.PlaybackQueueViewModel
 import fr.cassettelabs.cassette.presentation.settings.SettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.appearance.AppearanceSettingsViewModel
+import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.logs.SettingsLogsViewModel
 import fr.cassettelabs.cassette.presentation.starred.StarredViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -31,6 +32,7 @@ val presentationModule =
         viewModelOf(::MainViewModel)
         viewModelOf(::SettingsViewModel)
         viewModelOf(::AppearanceSettingsViewModel)
+        viewModelOf(::LocalStorageSettingsViewModel)
         viewModelOf(::SettingsLogsViewModel)
         viewModelOf(::AlbumDetailViewModel)
         viewModelOf(::ArtistDetailViewModel)

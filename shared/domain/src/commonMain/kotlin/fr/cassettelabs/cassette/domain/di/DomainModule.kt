@@ -21,6 +21,7 @@ import fr.cassettelabs.cassette.domain.usecases.GetPlaylistCoverArtUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistDetail.GetPlaylistTracksUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.GetRecentlyAddedAlbumsUseCase
+import fr.cassettelabs.cassette.domain.usecases.configuration.ClearLibraryCacheUseCase
 import fr.cassettelabs.cassette.domain.usecases.configuration.GetServerConfigurationUseCase
 import fr.cassettelabs.cassette.domain.usecases.configuration.HasServerConfigurationUseCase
 import fr.cassettelabs.cassette.domain.usecases.configuration.LogoutUseCase
@@ -51,6 +52,7 @@ val domainModule =
         singleOf(::SaveServerConfigurationUseCase)
         singleOf(::HasServerConfigurationUseCase)
         singleOf(::LogoutUseCase)
+        singleOf(::ClearLibraryCacheUseCase)
 
         // Albums
         singleOf(::GetAlbumUseCase)

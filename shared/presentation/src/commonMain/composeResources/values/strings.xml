@@ -164,6 +164,11 @@
     <string name="settings_license_title">License</string>
     <string name="settings_local_storage_subtitle">View and clear application cache</string>
     <string name="settings_local_storage_title">Local storage</string>
+    <string name="settings_local_storage_clear_cache_title">Clear library cache</string>
+    <string name="settings_local_storage_clear_cache_description">Removes cached albums, tracks, playlists, and cover art. Server credentials are kept.</string>
+    <string name="settings_local_storage_clearing">Clearing cache…</string>
+    <string name="settings_local_storage_clear_cache_success">Library cache cleared.</string>
+    <string name="settings_local_storage_clear_cache_error">Unable to clear library cache.</string>
     <string name="settings_logout_description">Remove this server configuration and local app data.</string>
     <string name="settings_logout_title">Log out</string>
     <string name="settings_logs_empty_description">Log files will appear here after the app writes its first logs.</string>

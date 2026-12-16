@@ -60,7 +60,7 @@ internal enum class SettingsDestinations(
         iconShape = MaterialShapes.Cookie7Sided,
         iconForegroundColor = LocalStorageForeground,
         iconBackgroundColor = LocalStorageBackground,
-        destination = null
+        destination = Screens.SettingsLocalStorage
     ),
     Appearance(
         title = Res.string.settings_appearance_title,
