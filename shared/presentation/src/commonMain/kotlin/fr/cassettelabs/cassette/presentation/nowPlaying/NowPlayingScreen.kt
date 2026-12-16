@@ -5,10 +5,10 @@ import cassette.shared.presentation.generated.resources.now_playing_back
 import cassette.shared.presentation.generated.resources.now_playing_lyrics
 import cassette.shared.presentation.generated.resources.now_playing_lyrics_hide
 import cassette.shared.presentation.generated.resources.now_playing_queue
+import cassette.shared.presentation.generated.resources.now_playing_starred
 import cassette.shared.presentation.generated.resources.now_playing_unknown_title
 import cassette.shared.presentation.generated.resources.now_playing_unknown_artist
 import cassette.shared.presentation.generated.resources.now_playing_unknown_album
-import cassette.shared.presentation.generated.resources.now_playing_starred
 import cassette.shared.presentation.generated.resources.now_playing_shuffle
 import cassette.shared.presentation.generated.resources.now_playing_previous
 import cassette.shared.presentation.generated.resources.now_playing_pause
@@ -37,7 +37,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
@@ -55,6 +54,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -120,28 +120,6 @@ internal fun NowPlayingScreen(
                         }
                     },
                     actions = {
-                        IconButton(
-                            modifier =
-                                Modifier
-                                    .padding(end = 8.dp)
-                                    .size(42.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.70f)),
-                            onClick = { onEvent(NowPlayingEvent.OnLyricsClicked) },
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.MusicNote,
-                                contentDescription =
-                                    stringResource(
-                                        if (uiState.isLyricsVisible) {
-                                            Res.string.now_playing_lyrics_hide
-                                        } else {
-                                            Res.string.now_playing_lyrics
-                                        },
-                                    ),
-                                tint = if (uiState.isLyricsVisible) playerAccent else playerContent.copy(alpha = 0.86f),
-                            )
-                        }
                         IconButton(
                             modifier =
                                 Modifier
@@ -269,6 +247,23 @@ internal fun NowPlayingScreen(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                        TextButton(
+                            onClick = { onEvent(NowPlayingEvent.OnLyricsClicked) },
+                        ) {
+                            Text(
+                                text =
+                                    stringResource(
+                                        if (uiState.isLyricsVisible) {
+                                            Res.string.now_playing_lyrics_hide
+                                        } else {
+                                            Res.string.now_playing_lyrics
+                                        },
+                                    ),
+                                color = if (uiState.isLyricsVisible) playerAccent else playerContent,
+                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.labelLarge,
                             )
                         }
                         IconButton(
