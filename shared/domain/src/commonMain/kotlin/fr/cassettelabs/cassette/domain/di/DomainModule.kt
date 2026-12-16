@@ -10,6 +10,8 @@ import fr.cassettelabs.cassette.domain.usecases.albumList.GetAllAlbumsUseCase
 import fr.cassettelabs.cassette.domain.usecases.artistDetail.GetArtistAlbumsUseCase
 import fr.cassettelabs.cassette.domain.usecases.artistDetail.GetArtistUseCase
 import fr.cassettelabs.cassette.domain.usecases.artistDetail.RefreshArtistUseCase
+import fr.cassettelabs.cassette.domain.usecases.artistList.GetAllArtistsUseCase
+import fr.cassettelabs.cassette.domain.usecases.artistList.RefreshArtistsUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistCreate.CreatePlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.playlistCreate.ImportM3uPlaylistUseCase
 import fr.cassettelabs.cassette.domain.usecases.DeletePlaylistUseCase
@@ -73,6 +75,8 @@ val domainModule =
         singleOf(::GetArtistUseCase)
         singleOf(::GetArtistAlbumsUseCase)
         singleOf(::RefreshArtistUseCase)
+        singleOf(::GetAllArtistsUseCase)
+        singleOf(::RefreshArtistsUseCase)
 
         // Playlists
         singleOf(::CreatePlaylistUseCase)

@@ -192,6 +192,24 @@ internal class AlbumRepositoryImpl(
         }
     }
 
+    override fun getAllArtists(): Flow<List<Artist>> =
+        artistDao.getAllArtists(COVER_ART_SIZE_KEY).map { entities ->
+            entities.map { it.toDomain() }
+        }
+
+    override suspend fun refreshArtists() {
+        val remoteArtists = albumRemoteDataSource.getAllArtists()
+        val serverConfigurationId = currentServerConfigurationId()
+        val artistsToInsert =
+            remoteArtists.map { artist ->
+                val localArtist = artistDao.getArtistWithCoverArt(artist.id, COVER_ART_SIZE_KEY)
+                val artistWithLocalData =
+                    artist.copy(coverArtFilePath = localArtist?.validCoverArtFilePath())
+                artistWithLocalData.toEntity(localArtist?.serverConfigurationId ?: serverConfigurationId)
+            }
+        artistDao.insertArtists(artistsToInsert)
+    }
+
     override suspend fun getArtist(artistId: String): Artist? {
         val localArtist = artistDao.getArtistWithCoverArt(artistId, COVER_ART_SIZE_KEY)
         if (localArtist != null) {

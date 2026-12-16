@@ -94,6 +94,16 @@
     <string name="album_detail_dislike">Dislike album</string>
     <string name="album_detail_add_to_playlist">Add to playlist</string>
 
+    <!-- Artist List -->
+    <string name="artist_list_empty_description">Artists from your server will appear here.</string>
+    <string name="artist_list_empty_title">No artists yet</string>
+    <string name="artist_list_loading_artists">Loading artists</string>
+    <string name="artist_list_title">Artists</string>
+    <plurals name="artist_list_album_count_format">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+
     <!-- Artist Detail -->
     <string name="artist_detail_album_count_format">%1$d albums</string>
     <string name="artist_detail_albums">Albums</string>

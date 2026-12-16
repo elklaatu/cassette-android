@@ -1,7 +1,6 @@
 package fr.cassettelabs.cassette.presentation.main
 
 import cassette.shared.presentation.generated.resources.Res
-import cassette.shared.presentation.generated.resources.home_artists_title
 import cassette.shared.presentation.generated.resources.home_tracks_title
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
@@ -50,6 +49,9 @@ import fr.cassettelabs.cassette.presentation.albumList.AlbumListViewModel
 import fr.cassettelabs.cassette.presentation.artistDetail.ArtistDetailEvent
 import fr.cassettelabs.cassette.presentation.artistDetail.ArtistDetailScreen
 import fr.cassettelabs.cassette.presentation.artistDetail.ArtistDetailViewModel
+import fr.cassettelabs.cassette.presentation.artistList.ArtistListEvent
+import fr.cassettelabs.cassette.presentation.artistList.ArtistListScreen
+import fr.cassettelabs.cassette.presentation.artistList.ArtistListViewModel
 import fr.cassettelabs.cassette.presentation.core.NowPlayingSnack
 import fr.cassettelabs.cassette.presentation.core.navigation.Screens
 import fr.cassettelabs.cassette.presentation.core.serverConfiguration.ServerConfigurationEvent
@@ -284,13 +286,22 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                     }
 
                     composable<Screens.ArtistList> {
-                        LibraryPlaceholderScreen(
-                            title = Res.string.home_artists_title,
+                        val viewModel: ArtistListViewModel = koinViewModel()
+                        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                        ArtistListScreen(
                             contentPadding = subScreenContentPadding,
+                            uiState = uiState,
                             onEvent = { event ->
                                 when (event) {
-                                    LibraryPlaceholderEvent.OnBackClicked -> navController.navigateUp()
+                                    ArtistListEvent.OnBackClicked -> navController.navigateUp()
+                                    is ArtistListEvent.OnArtistClicked -> {
+                                        navController.navigate(Screens.ArtistDetail(artistId = event.artistId)) {
+                                            launchSingleTop = true
+                                        }
+                                    }
+                                    else -> Unit
                                 }
+                                viewModel.onEvent(event)
                             },
                         )
                     }

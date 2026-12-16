@@ -4,6 +4,7 @@ import fr.cassettelabs.cassette.core.coroutines.CoroutineDispatchers
 import fr.cassettelabs.cassette.data.local.dao.ServerConfigurationDao
 import fr.cassettelabs.cassette.data.remote.coverart.CoverArtProcessor
 import fr.cassettelabs.cassette.data.remote.dto.AlbumListResponseDto
+import fr.cassettelabs.cassette.data.remote.dto.ArtistsResponseDto
 import fr.cassettelabs.cassette.data.remote.ktor.sha256
 import fr.cassettelabs.cassette.domain.models.Album
 import fr.cassettelabs.cassette.domain.models.AlbumCoverArt
@@ -25,6 +26,30 @@ internal class AlbumRemoteDataSourceImpl(
     suspend fun getRecentlyAddedAlbums(size: Int): List<Album> = getAlbumList(type = "newest", size = size)
 
     suspend fun getAllAlbums(size: Int): List<Album> = getAlbumList(type = "alphabeticalByName", size = size)
+
+    suspend fun getAllArtists(): List<Artist> {
+        val configuration =
+            serverConfigurationDao.getServerConfiguration()
+                ?: throw IllegalStateException("No server configuration found")
+        val server = configuration.serverConfiguration
+
+        val response =
+            httpClient
+                .get("${server.serverUrl.trimEnd('/')}/rest/getArtists.view") {
+                    parameter("f", "json")
+                }.body<ArtistsResponseDto>()
+
+        val subsonicResponse = response.subsonicResponse
+        if (subsonicResponse.status != "ok") {
+            throw IllegalStateException("Subsonic getArtists failed")
+        }
+
+        return subsonicResponse.artists
+            ?.index
+            .orEmpty()
+            .flatMap { index -> index.artist }
+            .map { it.toDomain() }
+    }
 
     suspend fun getStarredLibrary(): StarredLibrary {
         val configuration =
