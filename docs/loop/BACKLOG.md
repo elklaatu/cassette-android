@@ -134,36 +134,36 @@ Ordered work queue for the agent development loop. One tick works the first `rea
 
 ## Triage (2026-12-16)
 
-Ready queue reordered for user-facing library/playback navigation first. Domain deps for P2b / I1b / P3 enqueue already landed. Parallel agent tracks may claim these on separate branches; keep ≤1 `doing` per branch.
+Ready queue was reordered for user-facing library/playback navigation first. P2b, P3, and I1b shipped together on `cursor/nav-features-combined-7855` (supersedes #6/#7/#8).
 
-Priority: **P2b → P3 → I1b → D1a**.
+Priority: **D1a** next.
 
 ### P2b — Add-to-playlist picker UI
 - Pillar: library
-- Status: ready
+- Status: done
 - Goal: Restore album/track “Add to playlist” with a playlist picker that uses P2a, then hide nothing that is unfinished.
 - Touches: `albumDetail/`, optional shared picker under `presentation/`, `MainScreen.kt` if needed, strings
 - Accept: `./gradlew :shared:presentation:compileKotlinJvm`; album/track menu offers Add to playlist and selecting a playlist invokes the use case (or shows a real error).
 - Skill: jetpack-compose-ui
-- Notes: Uses `AddTracksToPlaylistUseCase` from P2a. P1 removed the menu rows entirely — restore them with a working picker (playlist list → append). Prefer a shared picker composable if playlist detail also needs it. Highest nav value among ready tickets.
+- Notes: Uses `AddTracksToPlaylistUseCase` from P2a. Shared `PlaylistPickerBottomSheet` on album + playlist detail menus.
 
 ### P3 — Add to queue (append)
 - Pillar: playback
-- Status: ready
+- Status: done
 - Goal: Append a track (or album tracks) to the upcoming playback queue without replacing context, and restore the menu action.
 - Touches: `albumDetail/` (and playlist detail if applicable), strings; wire existing enqueue API — avoid inventing a second queue
 - Accept: `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm`; Add to queue appears again and appends to `userQueue` (or documented equivalent).
 - Skill: jetpack-compose-ui
-- Notes: `EnqueueUpcomingTracksUseCase` + `PlaybackRepository.enqueueUpcoming` already exist (DJ path). Ticket is mostly restore UI + ViewModel wiring. Overlaps `albumDetail` sheets with P2b — coordinate merge order (land P2b first if both touch the same sheet).
+- Notes: Wired existing `EnqueueUpcomingTracksUseCase` / `enqueueUpcoming` → `userQueue`. Restored track + album menu rows alongside add-to-playlist.
 
 ### I1b — Import playlist file picker UI
 - Pillar: library
-- Status: ready
+- Status: done
 - Goal: From Playlists, pick an `.m3u` / `.m3u8` file and run I1a, showing match summary or error.
 - Touches: `playlistList/` (or new import screen), Android file picker wiring, strings, presentation DI
 - Accept: `./gradlew :shared:presentation:compileKotlinJvm` (or assembleDebug); user can import an M3U and see a new server playlist (or a clear failure).
 - Skill: jetpack-compose-ui
-- Notes: Uses `ImportM3uPlaylistUseCase` from I1a. Prefer SAF on Android. Independent of P2b/P3 file surfaces — good parallel track.
+- Notes: Uses `ImportM3uPlaylistUseCase` from I1a. Import FAB on Playlists list; Android OpenDocument (SAF); match summary / error dialogs.
 
 ### D1a — MediaResolver spike (offline prep)
 - Pillar: parity
@@ -171,7 +171,7 @@ Priority: **P2b → P3 → I1b → D1a**.
 - Goal: Spike downloaded → cache → stream resolution against current Media3 playback and propose D1b/D1c tickets (no full offline UI).
 - Touches: `shared/data` playback / player engine notes, `run-log.md`, BACKLOG follow-ups
 - Accept: Written spike in run-log with recommended MediaResolver interface and D1b/D1c tickets after a compiling probe or explicit blocker.
-- Notes: Deferred behind nav-action tickets; no Home Downloads surface until this epic progresses.
+- Notes: Next ready ticket after nav-action bundle; no Home Downloads surface until this epic progresses.
 
 ## Found while working
 

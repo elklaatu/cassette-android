@@ -15,4 +15,13 @@ internal data class PlaylistDetailUiState(
     val isLoading: Boolean = false,
     val isTracksLoading: Boolean = false,
     val isDeleting: Boolean = false,
-) : UiState
+    val playlistPickerTrackIds: List<String>? = null,
+    val playlistPickerPlaylists: List<Playlist> = emptyList(),
+    val isPlaylistPickerLoading: Boolean = false,
+    val isAddingToPlaylist: Boolean = false,
+    val playlistPickerError: String? = null,
+    val addToPlaylistSucceeded: Boolean = false,
+) : UiState {
+    val isPlaylistPickerVisible: Boolean
+        get() = playlistPickerTrackIds != null
+}

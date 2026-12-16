@@ -100,6 +100,16 @@
     <string name="album_detail_like">Like album</string>
     <string name="album_detail_dislike">Dislike album</string>
     <string name="album_detail_add_to_playlist">Add to playlist</string>
+    <string name="album_detail_add_to_queue">Add to queue</string>
+
+    <!-- Playlist picker -->
+    <string name="playlist_picker_title">Add to playlist</string>
+    <string name="playlist_picker_loading">Loading playlists</string>
+    <string name="playlist_picker_adding">Adding to playlist</string>
+    <string name="playlist_picker_empty_title">No playlists yet</string>
+    <string name="playlist_picker_empty_description">Create a playlist first, then add tracks to it.</string>
+    <string name="playlist_picker_error_generic">Unable to add to playlist. Try again.</string>
+    <string name="playlist_picker_success">Added to playlist</string>
 
     <!-- Artist List -->
     <string name="artist_list_empty_description">Artists from your server will appear here.</string>
@@ -247,6 +257,16 @@
     <string name="playlist_list_empty_title">No playlists yet</string>
     <string name="playlist_list_error_description">Check your server connection and try again.</string>
     <string name="playlist_list_error_title">Unable to load playlists</string>
+    <string name="playlist_list_import_dismiss">OK</string>
+    <string name="playlist_list_import_error_message">Could not import this playlist. Check the file and your server connection.</string>
+    <string name="playlist_list_import_error_title">Import failed</string>
+    <string name="playlist_list_import_invalid_file">Choose an .m3u or .m3u8 playlist file.</string>
+    <string name="playlist_list_import_playlist">Import playlist</string>
+    <string name="playlist_list_import_read_error">Could not read the selected file.</string>
+    <string name="playlist_list_import_success_message">"%1$s" created with %2$d of %3$d tracks matched (%4$d unmatched).</string>
+    <string name="playlist_list_import_success_title">Playlist imported</string>
+    <string name="playlist_list_import_unsupported">Playlist import is only available on Android.</string>
+    <string name="playlist_list_importing">Importing playlist</string>
     <string name="playlist_list_loading_playlists">Loading playlists</string>
     <string name="playlist_list_retry">Retry</string>
     <string name="playlist_list_tab_title">Playlists</string>

@@ -30,6 +30,21 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 
 ---
 
+## 2026-12-16 — Combined nav features (P2b + P3 + I1b)
+
+**Context**
+
+- Triage ordered ready queue **P2b → P3 → I1b → D1a**; parallel agents opened #6/#7/#8; consolidated into one PR.
+
+**Shipped in this bundle**
+
+- P2b: shared playlist picker on album/playlist detail menus
+- P3: Add to queue via `EnqueueUpcomingTracksUseCase` on the same sheets
+- I1b: Playlists import FAB → SAF `.m3u`/`.m3u8` → match summary / error
+
+
+---
+
 ## 2026-12-16 — Triage ready queue + nav feature agents
 
 **Triage**
@@ -44,6 +59,75 @@ Append-only session notes. Snapshot of “what exists now” lives in [STATE.md]
 **Agents**
 
 - Parallel tracks for P2b, P3, I1b (separate branches/VMs). D1a not started.
+
+---
+
+## 2026-12-16 — P2b Add-to-playlist picker UI
+
+**Context**
+
+- P1 hid unfinished add-to-playlist menu rows; P2a shipped `AddTracksToPlaylistUseCase` / `updatePlaylist.view`.
+- Restore album/track (and playlist-detail track) Add to playlist with a real picker.
+
+**Shipped**
+
+- Shared `presentation/playlistPicker/PlaylistPickerBottomSheet`
+- Album detail: album menu + track menu → picker → `AddTracksToPlaylistUseCase`
+- Playlist detail: track menu → picker (excludes current playlist)
+- Success snackbar; failures shown in the picker
+- Hygiene allowlist includes `CHANGELOG.md` so `scripts/check.py` passes on current main
+
+**Verification**
+
+- `python3 scripts/check.py`
+- `./gradlew :shared:presentation:compileKotlinJvm`
+- `./gradlew :shared:domain:jvmTest --tests '...AddTracksToPlaylistUseCaseTest'`
+
+---
+
+## 2026-12-16 — P3 Add to queue (append)
+
+**Context**
+
+- P1 had removed stub Add to queue / Add to playlist menu rows; domain enqueue already existed for DJ.
+
+**Shipped**
+
+- Album + playlist track bottom sheets: restore **Add to queue** → `EnqueueUpcomingTracksUseCase` → `userQueue`
+- Album menu: **Add to queue** appends all album tracks (unique)
+- Hygiene: allowlist `CHANGELOG.md` in `scripts/repo_hygiene.py`
+
+**Verification**
+
+- `./gradlew :shared:domain:compileKotlinJvm :shared:data:compileKotlinJvm :shared:presentation:compileKotlinJvm`
+- `python3 scripts/check.py`
+
+---
+
+## 2026-12-16 — I1b Import playlist file picker UI
+
+**Context**
+
+- Domain import (`ImportM3uPlaylistUseCase`) was ready; Playlists list needed a file pick + match summary UI.
+
+**Shipped**
+
+- Playlists list: import FAB alongside create; Android SAF `OpenDocument` for `.m3u` / `.m3u8`
+- ViewModel runs `ImportM3uPlaylistUseCase`, refreshes list, shows match summary or clear error dialog
+- Non-Android targets report unsupported via expect/actual picker
+- Hygiene allowlist: include root `CHANGELOG.md` so `scripts/check.py` passes
+
+**Verification**
+
+- `python3 scripts/check.py` — OK
+- `./gradlew :shared:presentation:compileKotlinJvm` — BUILD SUCCESSFUL
+- `assembleDebug` skipped (no Android SDK / `ANDROID_HOME` in this environment)
+
+**Deferred**
+
+- Desktop/iOS native file pickers
+- Navigate to imported playlist detail on dialog confirm
+
 
 ---
 

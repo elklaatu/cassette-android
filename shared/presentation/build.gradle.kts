@@ -41,6 +41,7 @@ kotlin {
             implementation(libs.reorderable)
         }
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.compose.uiTooling)
         }
         commonTest.dependencies {
