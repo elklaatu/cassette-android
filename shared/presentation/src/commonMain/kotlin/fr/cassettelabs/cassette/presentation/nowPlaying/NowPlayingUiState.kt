@@ -20,6 +20,9 @@ internal data class NowPlayingUiState(
     val isStarred: Boolean = false,
     val isLyricsVisible: Boolean = false,
     val lyricsStatus: LyricsLoadingStatus? = null,
+    val isLlmConfigured: Boolean = false,
+    val isDjActive: Boolean = false,
+    val djStatusMessage: String? = null,
 ) : UiState {
     val progress: Float =
         if (durationSeconds > 0) {

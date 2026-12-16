@@ -91,6 +91,9 @@ import fr.cassettelabs.cassette.presentation.settings.SettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.appearance.AppearanceSettingsEvent
 import fr.cassettelabs.cassette.presentation.settings.appearance.AppearanceSettingsScreen
 import fr.cassettelabs.cassette.presentation.settings.appearance.AppearanceSettingsViewModel
+import fr.cassettelabs.cassette.presentation.settings.dj.DjSettingsEvent
+import fr.cassettelabs.cassette.presentation.settings.dj.DjSettingsScreen
+import fr.cassettelabs.cassette.presentation.settings.dj.DjSettingsViewModel
 import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsEvent
 import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsScreen
 import fr.cassettelabs.cassette.presentation.settings.localStorage.LocalStorageSettingsViewModel
@@ -257,6 +260,13 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
 
                                     is HomeEvent.OnAlbumCoverArtAppeared -> Unit
 
+                                    HomeEvent.OnDjConfigureClicked -> {
+                                        selectedDestination = MainTab.Settings
+                                        navController.navigate(Screens.SettingsDj) {
+                                            launchSingleTop = true
+                                        }
+                                    }
+
                                     HomeEvent.OnTracksClicked -> {
                                         navController.navigate(Screens.TrackList) {
                                             launchSingleTop = true
@@ -290,6 +300,13 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                                             launchSingleTop = true
                                         }
                                     }
+
+                                    HomeEvent.OnDjClicked,
+                                    HomeEvent.OnDjDialogDismissed,
+                                    HomeEvent.OnDjStartConfirmed,
+                                    HomeEvent.OnDjStopClicked,
+                                    is HomeEvent.OnDjVibeChanged,
+                                    -> Unit
                                 }
                                 viewModel.onEvent(event)
                             },
@@ -565,6 +582,23 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                         )
                     }
 
+                    composable<Screens.SettingsDj> {
+                        val viewModel: DjSettingsViewModel = koinViewModel()
+                        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+                        DjSettingsScreen(
+                            contentPadding = subScreenContentPadding,
+                            uiState = uiState,
+                            onEvent = { event ->
+                                when (event) {
+                                    DjSettingsEvent.OnBackClicked -> navController.navigateUp()
+                                    else -> Unit
+                                }
+                                viewModel.onEvent(event)
+                            },
+                        )
+                    }
+
                     composable<Screens.SettingsLocalStorage> {
                         val viewModel: LocalStorageSettingsViewModel = koinViewModel()
                         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -711,6 +745,13 @@ internal fun MainScreen(onLoggedOut: () -> Unit) {
                             onEvent = { event ->
                                 when (event) {
                                     NowPlayingEvent.OnBackClicked -> navController.navigateUp()
+                                    NowPlayingEvent.OnDjConfigureClicked -> {
+                                        navController.navigateUp()
+                                        selectedDestination = MainTab.Settings
+                                        navController.navigate(Screens.SettingsDj) {
+                                            launchSingleTop = true
+                                        }
+                                    }
                                     NowPlayingEvent.OnQueueClicked -> {
                                         openPlaybackQueueAfterNowPlayingDismiss = true
                                         navController.navigateUp()

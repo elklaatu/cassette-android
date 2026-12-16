@@ -19,6 +19,13 @@ internal data class AlbumListSubsonicResponseDto(
     val starred2: StarredDto? = null,
     val album: AlbumDto? = null,
     val artist: ArtistDto? = null,
+    val randomSongs: RandomSongsDto? = null,
+    val searchResult3: SearchResult3Dto? = null,
+)
+
+@Serializable
+internal data class RandomSongsDto(
+    val song: List<SongDto> = emptyList(),
 )
 
 @Serializable

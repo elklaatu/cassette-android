@@ -15,7 +15,10 @@ dependencies {
     implementation(project(":shared:domain"))
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.biometric)
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.compose.material3)
     implementation(libs.koin.android)
 
     implementation(libs.compose.uiToolingPreview)

@@ -61,6 +61,17 @@
     <string name="home_tracks_description">Access all songs from your server.</string>
     <string name="home_tracks_title">Tracks</string>
     <string name="home_unknown_artist">Unknown artist</string>
+    <string name="home_dj_title">LLM DJ</string>
+    <string name="home_dj_description">Continuous radio from your library, steered by your LLM.</string>
+    <string name="home_dj_start">Start DJ</string>
+    <string name="home_dj_configure">Configure in Settings</string>
+    <string name="home_dj_vibe_label">Optional vibe</string>
+    <string name="home_dj_vibe_placeholder">Late-night jazz, upbeat indie…</string>
+    <string name="home_dj_dialog_title">Start LLM DJ</string>
+    <string name="home_dj_dialog_confirm">Start</string>
+    <string name="home_dj_dialog_dismiss">Cancel</string>
+    <string name="home_dj_active">DJ is running</string>
+    <string name="home_dj_stop">Stop DJ</string>
 
     <!-- Main -->
     <string name="main_open_now_playing">Open now playing</string>
@@ -162,6 +173,21 @@
     <string name="settings_configuration_server_subtitle">Edit the server URL, credentials and headers.</string>
     <string name="settings_configuration_subtitle">Edit or delete your server configuration</string>
     <string name="settings_configuration_title">Configuration</string>
+    <string name="settings_dj_title">LLM DJ</string>
+    <string name="settings_dj_subtitle">BYO LLM API key and optional Last.fm taste</string>
+    <string name="dj_settings_title">LLM DJ</string>
+    <string name="dj_settings_llm_section_title">OpenAI-compatible LLM</string>
+    <string name="dj_settings_llm_base_url_label">Base URL</string>
+    <string name="dj_settings_llm_api_key_label">API key</string>
+    <string name="dj_settings_llm_api_key_hint">Saved — enter a new key to replace</string>
+    <string name="dj_settings_llm_model_label">Model</string>
+    <string name="dj_settings_lastfm_section_title">Last.fm (optional)</string>
+    <string name="dj_settings_lastfm_enabled_label">Use Last.fm taste</string>
+    <string name="dj_settings_lastfm_username_label">Username</string>
+    <string name="dj_settings_lastfm_api_key_label">API key</string>
+    <string name="dj_settings_save">Save</string>
+    <string name="dj_settings_test_llm">Test LLM connection</string>
+    <string name="dj_settings_test_lastfm">Test Last.fm connection</string>
     <string name="settings_create_issue_subtitle">Create a new issue on GitHub</string>
     <string name="settings_create_issue_title">Create issue</string>
     <string name="settings_github_subtitle">Open the source code repository</string>
@@ -269,5 +295,11 @@
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>
     </plurals>
+
+    <!-- Now Playing DJ -->
+    <string name="now_playing_dj_start">Start DJ from this track</string>
+    <string name="now_playing_dj_stop">Stop DJ</string>
+    <string name="now_playing_dj_active">DJ active</string>
+    <string name="now_playing_dj_configure">Set up LLM DJ in Settings</string>
 
 </resources>

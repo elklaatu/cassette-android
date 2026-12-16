@@ -45,6 +45,15 @@ import fr.cassettelabs.cassette.domain.usecases.playback.SetPlaybackRepeatModeUs
 import fr.cassettelabs.cassette.domain.usecases.playback.SetPlaybackShuffleEnabledUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.SkipToNextTrackUseCase
 import fr.cassettelabs.cassette.domain.usecases.playback.SkipToPreviousTrackUseCase
+import fr.cassettelabs.cassette.domain.usecases.playback.EnqueueUpcomingTracksUseCase
+import fr.cassettelabs.cassette.domain.usecases.playback.PlayDjSessionUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.GetDjSettingsUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.SaveDjSettingsUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.StartDjSessionUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.StopDjSessionUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.GetDjSessionStateUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.TestDjLlmConnectionUseCase
+import fr.cassettelabs.cassette.domain.usecases.dj.TestDjLastFmConnectionUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.SetAlbumStarredUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.GetStarredLibraryUseCase
 import fr.cassettelabs.cassette.domain.usecases.starred.SetTrackStarredUseCase
@@ -110,4 +119,15 @@ val domainModule =
         singleOf(::SetPlaybackShuffleEnabledUseCase)
         singleOf(::SkipToNextTrackUseCase)
         singleOf(::SkipToPreviousTrackUseCase)
+        singleOf(::EnqueueUpcomingTracksUseCase)
+        singleOf(::PlayDjSessionUseCase)
+
+        // LLM DJ
+        singleOf(::GetDjSettingsUseCase)
+        singleOf(::SaveDjSettingsUseCase)
+        singleOf(::StartDjSessionUseCase)
+        singleOf(::StopDjSessionUseCase)
+        singleOf(::GetDjSessionStateUseCase)
+        singleOf(::TestDjLlmConnectionUseCase)
+        singleOf(::TestDjLastFmConnectionUseCase)
     }
